@@ -1,0 +1,17 @@
+{
+  "name": "ouvidoria-drogamarys",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Painel de gestão com autenticação e recuperação de senha",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "nodemailer": "^10.3.1"
+  }
+}

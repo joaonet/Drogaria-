@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Gestão | Ouvidoria DrogaMarys</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Lato', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            navy: '#00367D',
+                            slate: '#174887',
+                            red: '#C8102E',
+                            light: '#F7F9FC'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="min-h-screen bg-slate-100 font-sans text-slate-900 antialiased">
+    <section id="authView" class="flex min-h-screen items-center justify-center px-4 py-10" aria-labelledby="authTitle">
+        <div class="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-lg sm:p-8">
+            <div class="mb-6 text-center">
+                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-brand-navy text-white">
+                    <i class="fa-solid fa-lock text-lg" aria-hidden="true"></i>
+                </div>
+                <p class="mt-4 text-xs font-bold uppercase tracking-wide text-brand-red">DrogaMarys • Grupo A</p>
+                <h1 id="authTitle" class="mt-1 text-2xl font-black text-brand-navy">Acesso à Gestão</h1>
+                <p class="mt-2 text-sm text-slate-600">Entre com sua conta de gestor para acessar o painel.</p>
+            </div>
+
+            <form id="loginForm" class="space-y-4">
+                <label class="block text-sm font-bold text-slate-800" for="loginIdentity">
+                    Usuário, e-mail ou celular cadastrado
+                    <input id="loginIdentity" name="identity" autocomplete="username" required class="mt-1.5 block w-full rounded-md border border-slate-300 px-3 py-2.5 font-normal focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20">
+                </label>
+                <div>
+                    <label class="block text-sm font-bold text-slate-800" for="loginPassword">Senha</label>
+                    <div class="relative mt-1.5">
+                        <input id="loginPassword" name="password" type="password" autocomplete="current-password" required class="block w-full rounded-md border border-slate-300 px-3 py-2.5 pr-12 font-normal focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20">
+                        <button type="button" class="password-visibility-toggle absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-brand-navy" data-password-target="loginPassword" aria-label="Mostrar senha" aria-controls="loginPassword">
+                            <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="w-full rounded-md bg-brand-navy px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-slate">Entrar</button>
+                <button id="showRecovery" type="button" class="w-full text-sm font-semibold text-brand-navy underline hover:text-brand-slate">Esqueci minha senha</button>
+            </form>
+
+            <form id="recoveryForm" class="hidden space-y-4" novalidate>
+                <h2 class="text-lg font-extrabold text-brand-navy">Recuperar senha</h2>
+                <p class="text-sm text-slate-600">Informe o contato cadastrado na sua conta. Enviaremos um link temporário para redefinir sua senha.</p>
+                <label class="block text-sm font-bold text-slate-800" for="recoveryChannel">
+                    Receber por
+                    <select id="recoveryChannel" name="channel" class="mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 font-normal focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20">
+                        <option value="email">E-mail cadastrado</option>
+                        <option value="sms">Celular cadastrado (SMS)</option>
+                    </select>
+                </label>
+                <label class="block text-sm font-bold text-slate-800" for="recoveryContact">
+                    E-mail ou celular cadastrado
+                    <input id="recoveryContact" name="contact" type="text" autocomplete="email tel" required class="mt-1.5 block w-full rounded-md border border-slate-300 px-3 py-2.5 font-normal focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20">
+                </label>
+                <button type="submit" class="w-full rounded-md bg-brand-navy px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-slate">Enviar instruções</button>
+                <button id="backToLogin" type="button" class="w-full text-sm font-semibold text-brand-navy underline hover:text-brand-slate">Voltar ao login</button>
+            </form>
+
+            <form id="resetForm" class="hidden space-y-4" novalidate>
+                <h2 class="text-lg font-extrabold text-brand-navy">Cadastrar nova senha</h2>
+                <p class="text-sm text-slate-600">Escolha uma senha com pelo menos 12 caracteres. O link expira após 15 minutos.</p>
+                <div>
+                    <label class="block text-sm font-bold text-slate-800" for="newPassword">Nova senha</label>
+                    <div class="relative mt-1.5">
+                        <input id="newPassword" name="password" type="password" autocomplete="new-password" minlength="12" required class="block w-full rounded-md border border-slate-300 px-3 py-2.5 pr-12 font-normal focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20">
+                        <button type="button" class="password-visibility-toggle absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-brand-navy" data-password-target="newPassword" aria-label="Mostrar senha" aria-controls="newPassword">
+                            <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-800" for="confirmPassword">Confirme a nova senha</label>
+                    <div class="relative mt-1.5">
+                        <input id="confirmPassword" name="confirmation" type="password" autocomplete="new-password" minlength="12" required class="block w-full rounded-md border border-slate-300 px-3 py-2.5 pr-12 font-normal focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20">
+                        <button type="button" class="password-visibility-toggle absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-brand-navy" data-password-target="confirmPassword" aria-label="Mostrar senha" aria-controls="confirmPassword">
+                            <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="w-full rounded-md bg-brand-navy px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-slate">Redefinir senha</button>
+            </form>
+
+            <p id="authMessage" class="mt-4 hidden rounded-md p-3 text-sm" role="status" aria-live="polite"></p>
+        </div>
+    </section>
+
+    <div id="managementApp" class="hidden">
+    <header class="border-b border-slate-200 bg-white">
+        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+            <div class="flex items-center gap-3">
+                <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-navy text-white">
+                    <i class="fa-solid fa-chart-line text-lg"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wide text-brand-red">DrogaMarys • Grupo A</p>
+                    <h1 class="text-lg font-black text-brand-navy sm:text-xl">Painel de Gestão</h1>
+                </div>
+            </div>
+            <a href="drogaria.html" class="inline-flex items-center gap-2 rounded-md border border-slate-300 px-4 py-2 text-sm font-bold text-brand-navy transition hover:bg-slate-100">
+                <i class="fa-solid fa-arrow-left"></i>
+                Voltar à Ouvidoria
+            </a>
+            <button id="logoutButton" type="button" class="inline-flex items-center gap-2 rounded-md border border-slate-300 px-4 py-2 text-sm font-bold text-brand-navy transition hover:bg-slate-100">
+                <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                Sair
+            </button>
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+        <section class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <p class="text-sm font-bold text-brand-red">USAC / INTERNO</p>
+                <h2 class="mt-1 text-2xl font-black text-brand-navy">Visão geral da Ouvidoria</h2>
+                <p class="mt-1 text-sm text-slate-600">Indicadores demonstrativos e relatos recentes.</p>
+            </div>
+            <span class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
+                <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                Painel ativo
+            </span>
+        </section>
+
+        <aside class="flex items-start gap-3 rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950" role="status">
+            <i class="fa-solid fa-triangle-exclamation mt-0.5 text-amber-700" aria-hidden="true"></i>
+            <p><strong>Armazenamento local:</strong> relatos e respostas ficam somente neste navegador. Não há cópia no servidor nem sincronização com outros dispositivos.</p>
+        </aside>
+
+        <section id="managerAdministration" class="hidden rounded-lg border border-slate-200 bg-white p-5 shadow-sm" aria-labelledby="managerAdministrationTitle">
+            <div class="mb-4">
+                <h2 id="managerAdministrationTitle" class="text-lg font-extrabold text-brand-navy">Acesso de gestores</h2>
+                <p class="mt-1 text-sm text-slate-600">Somente administradores podem criar contas. O novo gestor receberá um link para definir a própria senha.</p>
+            </div>
+            <form id="managerCreateForm" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <label class="text-sm font-bold text-slate-700" for="newManagerUsername">
+                    Usuário
+                    <input id="newManagerUsername" name="username" required maxlength="64" autocomplete="off" class="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2.5 font-normal focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20">
+                </label>
+                <label class="text-sm font-bold text-slate-700" for="newManagerChannel">
+                    Enviar link por
+                    <select id="newManagerChannel" name="channel" class="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 font-normal focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20">
+                        <option value="email">E-mail</option>
+                        <option value="sms">SMS</option>
+                    </select>
+                </label>
+                <label class="text-sm font-bold text-slate-700" for="newManagerContact">
+                    Contato do gestor
+                    <input id="newManagerContact" name="contact" type="email" required autocomplete="email" placeholder="gestor@empresa.com.br" class="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2.5 font-normal focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20">
+                </label>
+                <div class="flex items-end">
+                    <button type="submit" class="w-full rounded-md bg-brand-navy px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-slate">
+                        <i class="fa-solid fa-user-plus mr-1" aria-hidden="true"></i>
+                        Criar conta
+                    </button>
+                </div>
+            </form>
+            <p id="managerAdminMessage" class="mt-3 hidden rounded-md p-3 text-sm" role="status" aria-live="polite"></p>
+            <div class="mt-5 overflow-x-auto">
+                <table class="w-full min-w-[560px] text-left text-sm">
+                    <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
+                        <tr>
+                            <th class="px-3 py-2 font-bold">Usuário</th>
+                            <th class="px-3 py-2 font-bold">Contato cadastrado</th>
+                            <th class="px-3 py-2 font-bold">Perfil</th>
+                        </tr>
+                    </thead>
+                    <tbody id="managerListBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Indicadores">
+            <article class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-sm font-semibold text-slate-600">Total de Relatos</p>
+                <div class="mt-3 flex items-end justify-between">
+                    <strong id="dashTotalCount" class="text-3xl font-black text-brand-navy">0</strong>
+                    <span class="rounded bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700">Registrados</span>
+                </div>
+            </article>
+            <article class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-sm font-semibold text-slate-600">Em Análise</p>
+                <div class="mt-3 flex items-end justify-between">
+                    <strong id="dashAnalysisCount" class="text-3xl font-black text-brand-red">0</strong>
+                    <span class="rounded bg-amber-50 px-2 py-1 text-xs font-bold text-amber-700">Ativos</span>
+                </div>
+            </article>
+            <article class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-sm font-semibold text-slate-600">Concluídos</p>
+                <div class="mt-3 flex items-end justify-between">
+                    <strong id="dashDoneCount" class="text-3xl font-black text-emerald-700">0</strong>
+                    <span class="rounded bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700">Resolvidos</span>
+                </div>
+            </article>
+            <article class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-sm font-semibold text-slate-600">Improcedentes</p>
+                <div class="mt-3 flex items-end justify-between">
+                    <strong id="dashArchivedCount" class="text-3xl font-black text-slate-500">0</strong>
+                    <span class="rounded bg-slate-100 px-2 py-1 text-xs font-bold text-slate-600">Arquivados</span>
+                </div>
+            </article>
+        </section>
+
+        <section class="grid gap-6 lg:grid-cols-2">
+            <article class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="mb-5 flex items-center justify-between gap-3">
+                    <h3 class="font-extrabold text-brand-navy">Relatos por Categoria</h3>
+                    <span class="text-xs text-slate-500">Mês atual</span>
+                </div>
+                <div class="space-y-4 text-sm">
+                    <div>
+                        <div class="mb-1 flex justify-between"><span>Denúncia de Irregularidade</span><strong>35%</strong></div>
+                        <div class="h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-brand-red" style="width: 35%"></div></div>
+                    </div>
+                    <div>
+                        <div class="mb-1 flex justify-between"><span>Assédio Moral / Sexual</span><strong>25%</strong></div>
+                        <div class="h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-brand-navy" style="width: 25%"></div></div>
+                    </div>
+                    <div>
+                        <div class="mb-1 flex justify-between"><span>Operação da Loja</span><strong>20%</strong></div>
+                        <div class="h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-sky-600" style="width: 20%"></div></div>
+                    </div>
+                    <div>
+                        <div class="mb-1 flex justify-between"><span>Elogios e Sugestões</span><strong>15%</strong></div>
+                        <div class="h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-emerald-600" style="width: 15%"></div></div>
+                    </div>
+                    <div>
+                        <div class="mb-1 flex justify-between"><span>Outros Assuntos</span><strong>5%</strong></div>
+                        <div class="h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-slate-400" style="width: 5%"></div></div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                <h3 class="mb-4 font-extrabold text-brand-navy">Volume por Unidade</h3>
+                <div class="space-y-2 text-sm">
+                    <div class="flex items-center justify-between gap-3 rounded-md bg-slate-50 px-3 py-3"><span>Loja 1 - CANAA COM DE PROD FARM LTDA</span><strong class="text-brand-navy">4 relatos</strong></div>
+                    <div class="flex items-center justify-between gap-3 rounded-md bg-slate-50 px-3 py-3"><span>Loja 3 - AVIÃO MARYS COMERCIO DE MEDICAMENTOS LTDA</span><strong class="text-brand-navy">3 relatos</strong></div>
+                    <div class="flex items-center justify-between gap-3 rounded-md bg-slate-50 px-3 py-3"><span>Loja 5 - DROGAMARTINS COM DE PROD FARM LTDA</span><strong class="text-brand-navy">3 relatos</strong></div>
+                    <div class="flex items-center justify-between gap-3 rounded-md bg-slate-50 px-3 py-3"><span>Central / demais unidades</span><strong class="text-brand-navy">2 relatos</strong></div>
+                </div>
+            </article>
+        </section>
+
+        <section class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+                <h3 class="font-extrabold text-brand-navy">Relatos Recentes Registrados</h3>
+                <label class="flex items-center gap-2 text-xs font-bold text-slate-600" for="reportUnitFilter">
+                    Unidade
+                    <select id="reportUnitFilter" class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-700 focus:border-brand-navy focus:outline-none">
+                        <option value="">Todas as unidades</option>
+                    </select>
+                </label>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[820px] text-left text-sm">
+                    <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
+                        <tr>
+                            <th class="px-5 py-3 font-bold">Protocolo</th>
+                            <th class="px-5 py-3 font-bold">Unidade</th>
+                            <th class="px-5 py-3 font-bold">Assunto</th>
+                            <th class="px-5 py-3 font-bold">Tipo</th>
+                            <th class="px-5 py-3 font-bold">Status</th>
+                            <th class="px-5 py-3 text-right font-bold">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+        </section>
+        <p class="text-center text-xs text-slate-500">Ouvidoria DrogaMarys • Dados mantidos neste navegador</p>
+    </main>
+
+    <dialog id="reportDialog" class="m-auto max-h-[90vh] w-[min(680px,calc(100%-2rem))] rounded-lg border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/60">
+        <form id="reportManagementForm" class="space-y-5 p-5 sm:p-7">
+            <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wide text-brand-red">Gestão de protocolo</p>
+                    <h2 id="dialogProtocol" class="mt-1 font-mono text-xl font-black text-brand-navy"></h2>
+                </div>
+                <button type="button" id="closeReportDialog" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100" aria-label="Fechar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+                <div><dt class="font-bold text-slate-500">Unidade</dt><dd id="dialogUnit" class="mt-1 text-slate-900"></dd></div>
+                <div><dt class="font-bold text-slate-500">Assunto</dt><dd id="dialogCategory" class="mt-1 text-slate-900"></dd></div>
+                <div><dt class="font-bold text-slate-500">Identificação</dt><dd id="dialogIdentity" class="mt-1 text-slate-900"></dd></div>
+                <div><dt class="font-bold text-slate-500">Data</dt><dd id="dialogDate" class="mt-1 text-slate-900"></dd></div>
+            </dl>
+
+            <div>
+                <h3 class="mb-2 text-sm font-bold text-slate-700">Relato</h3>
+                <p id="dialogReport" class="max-h-40 overflow-y-auto whitespace-pre-wrap rounded-md bg-slate-50 p-3 text-sm text-slate-700"></p>
+            </div>
+
+            <section id="dialogAttachmentsSection" class="hidden" aria-labelledby="dialogAttachmentsTitle">
+                <h3 id="dialogAttachmentsTitle" class="mb-2 text-sm font-bold text-slate-700">Arquivos anexados</h3>
+                <div id="dialogAttachments" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
+            </section>
+
+            <div id="dialogContact" class="hidden rounded-md border border-slate-200 p-3 text-sm">
+                <h3 class="mb-1 font-bold text-slate-700">Contato informado</h3>
+                <p id="dialogContactDetails" class="whitespace-pre-wrap text-slate-600"></p>
+            </div>
+
+            <label class="block text-sm font-bold text-slate-800" for="manageStatus">
+                Status
+                <select id="manageStatus" class="mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 font-normal focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20">
+                    <option>Novo</option>
+                    <option>Em Análise</option>
+                    <option>Aguardando Retorno</option>
+                    <option>Respondido</option>
+                    <option>Concluído</option>
+                    <option>Arquivado</option>
+                </select>
+            </label>
+
+            <label class="block text-sm font-bold text-slate-800" for="manageFeedback">
+                Resposta / atualização para consulta do protocolo
+                <textarea id="manageFeedback" rows="4" maxlength="2000" class="mt-1.5 block w-full resize-y rounded-md border border-slate-300 bg-white px-3 py-2.5 font-normal focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20" placeholder="Registre a resposta ou informe o andamento da apuração."></textarea>
+            </label>
+
+            <div class="flex flex-col-reverse gap-2 border-t border-slate-200 pt-4 sm:flex-row sm:justify-end">
+                <button type="button" id="cancelReportEdit" class="rounded-md border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50">Cancelar</button>
+                <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-md bg-brand-navy px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-slate">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    Salvar atualização
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    </div>
+    <script src="assets/js/gestao-auth.js"></script>
+    <script>
+        const managerAdministration = document.getElementById('managerAdministration');
+        const managerAdminMessage = document.getElementById('managerAdminMessage');
+        const managerListBody = document.getElementById('managerListBody');
+
+        function showManagerAdminMessage(message, isError = false) {
+            managerAdminMessage.textContent = message;
+            managerAdminMessage.className = `mt-3 rounded-md p-3 text-sm ${
+                isError ? 'bg-red-50 text-red-800' : 'bg-emerald-50 text-emerald-800'
+            }`;
+        }
+
+        function renderManagers(managers) {
+            managerListBody.replaceChildren();
+            managers.forEach(manager => {
+                const row = document.createElement('tr');
+                [manager.username, manager.email || manager.phone || '-', manager.role === 'admin' ? 'Administrador' : 'Gestor'].forEach(value => {
+                    const cell = document.createElement('td');
+                    cell.className = 'px-3 py-2.5 text-slate-700';
+                    cell.textContent = value;
+                    row.appendChild(cell);
+                });
+                managerListBody.appendChild(row);
+            });
+        }
+
+        window.loadManagerAdministration = async role => {
+            managerAdministration.classList.toggle('hidden', role !== 'admin');
+            if (role !== 'admin') {
+                managerListBody.replaceChildren();
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/admin/managers', { cache: 'no-store' });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || 'Não foi possível carregar as contas.');
+                renderManagers(result.managers);
+            } catch (error) {
+                showManagerAdminMessage(error.message || 'Não foi possível acessar o servidor. Tente novamente.', true);
+            }
+        };
+
+        document.getElementById('newManagerChannel').addEventListener('change', event => {
+            const contact = document.getElementById('newManagerContact');
+            const isSms = event.target.value === 'sms';
+            contact.type = isSms ? 'tel' : 'email';
+            contact.autocomplete = isSms ? 'tel' : 'email';
+            contact.placeholder = isSms ? '+55 61 99999-9999' : 'gestor@empresa.com.br';
+        });
+
+        document.getElementById('managerCreateForm').addEventListener('submit', async event => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const button = form.querySelector('button[type="submit"]');
+            button.disabled = true;
+            managerAdminMessage.classList.add('hidden');
+            try {
+                const response = await fetch('/api/admin/managers', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: document.getElementById('newManagerUsername').value,
+                        channel: document.getElementById('newManagerChannel').value,
+                        contact: document.getElementById('newManagerContact').value
+                    })
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || 'Não foi possível criar a conta.');
+                showManagerAdminMessage(result.message);
+                form.reset();
+                document.getElementById('newManagerContact').type = 'email';
+                document.getElementById('newManagerContact').autocomplete = 'email';
+                document.getElementById('newManagerContact').placeholder = 'gestor@empresa.com.br';
+                await window.loadManagerAdministration('admin');
+            } catch (error) {
+                showManagerAdminMessage(error.message || 'Não foi possível acessar o servidor. Tente novamente.', true);
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        const demoReports = [
+            { protocol: '#DM-2026-89412', unidade: 'Loja 1 - CANAA COM DE PROD FARM LTDA - Av. Aderup nº 595', categoria: 'Operação de Loja', identificacao: 'Anônimo', status: 'Em Análise', date: '02/10/2026', relato: 'Registro demonstrativo sem descrição de relato.', feedback: 'O relato foi recebido e está sob análise da Ouvidoria.' },
+            { protocol: '#DM-2026-78105', unidade: 'Loja 3 - AVIÃO MARYS COMERCIO DE MEDICAMENTOS LTDA - PC Santos Dumont Nº 63', categoria: 'Elogios e Reconhecimentos', identificacao: 'Identificado', status: 'Concluído', date: '28/09/2026', relato: 'Registro demonstrativo sem descrição de relato.', feedback: 'Elogio registrado e encaminhado à gerência regional.' },
+            { protocol: '#DM-2026-65120', unidade: 'Loja 5 - DROGAMARTINS COM DE PROD FARM LTDA - Av. Alameda Contorno nº 2452 Q57 LT14', categoria: 'Segurança do Trabalho', identificacao: 'Anônimo', status: 'Novo', date: '25/09/2026', relato: 'Registro demonstrativo sem descrição de relato.', feedback: 'Relato recebido. Aguardando análise.' }
+        ];
+
+        let selectedProtocol = '';
+        let attachmentObjectUrls = [];
+
+        function clearAttachmentObjectUrls() {
+            attachmentObjectUrls.forEach(url => URL.revokeObjectURL(url));
+            attachmentObjectUrls = [];
+        }
+
+        async function renderReportAttachments(protocol, expectedAttachments = []) {
+            const section = document.getElementById('dialogAttachmentsSection');
+            const container = document.getElementById('dialogAttachments');
+            container.replaceChildren();
+            section.classList.add('hidden');
+
+            if (!expectedAttachments.length) return;
+
+            try {
+                const database = await new Promise((resolve, reject) => {
+                    const request = indexedDB.open('drogamarys-report-attachments', 1);
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => reject(request.error);
+                });
+                const request = database.transaction('attachments', 'readonly').objectStore('attachments').getAll();
+                const storedAttachments = await new Promise((resolve, reject) => {
+                    request.onsuccess = () => resolve(request.result.filter(attachment => attachment.protocol === protocol));
+                    request.onerror = () => reject(request.error);
+                });
+                database.close();
+
+                if (!storedAttachments.length) throw new Error('Anexos não encontrados neste navegador.');
+
+                storedAttachments.forEach(attachment => {
+                    const url = URL.createObjectURL(attachment.file);
+                    attachmentObjectUrls.push(url);
+                    const item = document.createElement('article');
+                    item.className = 'overflow-hidden rounded-md border border-slate-200 bg-slate-50';
+
+                    if (attachment.type.startsWith('image/')) {
+                        const image = document.createElement('img');
+                        image.src = url;
+                        image.alt = `Anexo: ${attachment.name}`;
+                        image.className = 'max-h-56 w-full bg-white object-contain';
+                        item.appendChild(image);
+                    }
+
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = attachment.name;
+                    link.target = '_blank';
+                    link.rel = 'noopener';
+                    link.className = 'block truncate px-3 py-2 text-sm font-semibold text-brand-navy hover:underline';
+                    link.textContent = attachment.name;
+                    item.appendChild(link);
+                    container.appendChild(item);
+                });
+            } catch {
+                const message = document.createElement('p');
+                message.className = 'text-sm text-slate-500';
+                message.textContent = 'Os anexos registrados não estão disponíveis neste navegador.';
+                container.appendChild(message);
+            }
+
+            section.classList.remove('hidden');
+        }
+
+        function getReports() {
+            let reports = [];
+            try {
+                const storedReports = JSON.parse(localStorage.getItem('ouvidoriaReports') || '[]');
+                reports = Array.isArray(storedReports) ? storedReports : [];
+            } catch {
+                reports = [];
+            }
+
+            const knownProtocols = new Set(reports.map(report => report.protocol));
+            demoReports.forEach(report => {
+                if (!knownProtocols.has(report.protocol)) reports.push({ ...report });
+            });
+
+            localStorage.setItem('ouvidoriaReports', JSON.stringify(reports));
+            return reports;
+        }
+
+        function renderReports() {
+            const reports = getReports();
+            const tableBody = document.getElementById('dashTableBody');
+            tableBody.replaceChildren();
+            const unitFilter = document.getElementById('reportUnitFilter');
+            const unitNames = new Set(reports.map(report => report.unidade).filter(Boolean));
+            const selectedUnit = unitFilter.value;
+            const options = Array.from(unitNames).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+            unitFilter.replaceChildren(new Option('Todas as unidades', ''));
+            options.forEach(unit => unitFilter.add(new Option(unit, unit)));
+            unitFilter.value = selectedUnit && unitNames.has(selectedUnit) ? selectedUnit : '';
+            const visibleReports = selectedUnit ? reports.filter(report => report.unidade === selectedUnit) : reports;
+            const statusColors = {
+                'Novo': 'bg-sky-50 text-sky-700 ring-sky-200',
+                'Em Análise': 'bg-amber-50 text-amber-800 ring-amber-200',
+                'Aguardando Retorno': 'bg-violet-50 text-violet-700 ring-violet-200',
+                'Respondido': 'bg-cyan-50 text-cyan-800 ring-cyan-200',
+                'Concluído': 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+                'Arquivado': 'bg-slate-100 text-slate-600 ring-slate-200'
+            };
+
+            visibleReports.forEach(report => {
+                const row = document.createElement('tr');
+                const values = [
+                    [report.protocol, 'px-5 py-3 font-mono font-bold text-brand-navy'],
+                    [(report.unidade || '').replace('DrogaMarys - ', ''), 'px-5 py-3 text-slate-700'],
+                    [report.categoria, 'px-5 py-3 text-slate-700'],
+                    [report.identificacao === 'identificado' || report.identificacao === 'Identificado' ? 'Identificado' : 'Anônimo', 'px-5 py-3 text-slate-600'],
+                    [report.status || 'Novo', 'px-5 py-3']
+                ];
+
+                values.forEach(([value, className], index) => {
+                    const cell = document.createElement('td');
+                    cell.className = className;
+                    if (index === 4) {
+                        const statusBadge = document.createElement('span');
+                        statusBadge.className = `inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ring-1 ring-inset ${statusColors[value] || 'bg-slate-100 text-slate-600 ring-slate-200'}`;
+                        statusBadge.textContent = value || 'Novo';
+                        cell.appendChild(statusBadge);
+                    } else {
+                        cell.textContent = value || '-';
+                    }
+                    row.appendChild(cell);
+                });
+
+                const actionCell = document.createElement('td');
+                actionCell.className = 'px-5 py-3 text-right';
+                const manageButton = document.createElement('button');
+                manageButton.type = 'button';
+                manageButton.dataset.protocol = report.protocol;
+                manageButton.className = 'inline-flex items-center gap-2 whitespace-nowrap rounded-md bg-brand-navy px-3 py-2 text-xs font-bold text-white hover:bg-brand-slate';
+                manageButton.innerHTML = '<i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Gerenciar';
+                manageButton.addEventListener('click', () => openReportManager(report.protocol));
+                actionCell.appendChild(manageButton);
+                row.appendChild(actionCell);
+                tableBody.appendChild(row);
+            });
+
+            document.getElementById('dashTotalCount').textContent = String(reports.length);
+            document.getElementById('dashAnalysisCount').textContent = String(reports.filter(report => report.status === 'Em Análise' || report.status === 'Aguardando Retorno').length);
+            document.getElementById('dashDoneCount').textContent = String(reports.filter(report => report.status === 'Concluído').length);
+            document.getElementById('dashArchivedCount').textContent = String(reports.filter(report => report.status === 'Arquivado').length);
+        }
+
+        async function openReportManager(protocol) {
+            const report = getReports().find(item => item.protocol === protocol);
+            if (!report) return;
+
+            clearAttachmentObjectUrls();
+            selectedProtocol = protocol;
+            document.getElementById('dialogProtocol').textContent = report.protocol;
+            document.getElementById('dialogUnit').textContent = report.unidade || '-';
+            document.getElementById('dialogCategory').textContent = report.categoria || '-';
+            document.getElementById('dialogIdentity').textContent = report.identificacao === 'identificado' || report.identificacao === 'Identificado' ? 'Identificado' : 'Anônimo';
+            document.getElementById('dialogDate').textContent = report.date || '-';
+            document.getElementById('dialogReport').textContent = report.relato || 'Este registro demonstrativo não possui a descrição do relato.';
+            document.getElementById('manageStatus').value = report.status || 'Novo';
+            document.getElementById('manageFeedback').value = report.feedback || '';
+
+            const contactDetails = [report.nome, report.email, report.telefone, report.cargo].filter(Boolean).join('\n');
+            document.getElementById('dialogContact').classList.toggle('hidden', !contactDetails);
+            document.getElementById('dialogContactDetails').textContent = contactDetails;
+            document.getElementById('reportDialog').showModal();
+            await renderReportAttachments(protocol, report.anexos || []);
+        }
+
+        function saveReportUpdate(event) {
+            event.preventDefault();
+            if (!window.managementAuthenticated) return;
+            const reports = getReports();
+            const report = reports.find(item => item.protocol === selectedProtocol);
+            if (!report) return;
+
+            report.status = document.getElementById('manageStatus').value;
+            report.feedback = document.getElementById('manageFeedback').value.trim() || `Status atualizado para: ${report.status}.`;
+            report.updatedAt = new Date().toLocaleString('pt-BR');
+            localStorage.setItem('ouvidoriaReports', JSON.stringify(reports));
+            document.getElementById('reportDialog').close();
+            renderReports();
+        }
+
+        document.getElementById('reportManagementForm').addEventListener('submit', async event => {
+            try {
+                const session = await fetch('/api/auth/session', { cache: 'no-store' });
+                if (!session.ok) {
+                    window.lockManagement();
+                    return;
+                }
+                saveReportUpdate(event);
+            } catch {
+                window.showAuthMessage('Não foi possível validar a sessão. Verifique a conexão e tente novamente.', 'error');
+            }
+        });
+        document.getElementById('closeReportDialog').addEventListener('click', () => document.getElementById('reportDialog').close());
+        document.getElementById('cancelReportEdit').addEventListener('click', () => document.getElementById('reportDialog').close());
+        document.getElementById('reportDialog').addEventListener('close', clearAttachmentObjectUrls);
+        document.getElementById('reportUnitFilter').addEventListener('change', renderReports);
+        window.addEventListener('storage', event => {
+            if (event.key === 'ouvidoriaReports' && window.managementAuthenticated) renderReports();
+        });
+    </script>
+</body>
+</html>

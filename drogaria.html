@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ouvidoria - Rede DrogaMarys | Grupo A</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Lato', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            50: '#F7F9FC',
+                            100: '#EDF1F7',
+                            200: '#DDE5EF',
+                            300: '#C3D0E0',
+                            400: '#8FA3BC',
+                            500: '#5D718B',
+                            600: '#405A78',
+                            700: '#2C4D76',
+                            800: '#174887',
+                            900: '#00367D',
+                            950: '#002957'
+                        },
+                        brand: {
+                            navy: '#00367D',
+                            slate: '#174887',
+                            gold: '#C8102E',
+                            goldHover: '#A30F24',
+                            yellow: '#E21E2B',
+                            lightBg: '#FFFFFF',
+                            cardBg: '#FFFFFF',
+                            accent: '#00367D',
+                            success: '#059669',
+                            danger: '#DC2626'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="bg-brand-lightBg text-slate-800 font-sans antialiased selection:bg-brand-gold selection:text-white flex flex-col min-h-screen">
+
+    <!-- TOP ANNOUNCEMENT BANNER -->
+    <div class="bg-brand-navy text-xs text-slate-300 py-1.5 px-4 text-center border-b border-slate-700/50 flex justify-between items-center max-w-7xl mx-auto w-full">
+        <span class="flex items-center gap-1.5 justify-center w-full sm:w-auto">
+            <i class="fa-solid fa-lock text-brand-yellow"></i> 
+            Canal 100% Seguro, Independente e Sigiloso - Lei nº 14.457/2022 & LGPD
+        </span>
+        <div class="hidden sm:flex items-center gap-4">
+            <a href="mailto:ouvidoria@drogamarysgrupoa.com.br" class="hover:text-brand-yellow transition"><i class="fa-regular fa-envelope"></i> ouvidoria@drogamarysgrupoa.com.br</a>
+            <span>|</span>
+            <a href="tel:0800000000" class="hover:text-brand-yellow transition"><i class="fa-solid fa-phone"></i> 0800 000 0000</a>
+        </div>
+    </div>
+
+    <!-- MAIN NAVBAR -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex min-h-20 items-center justify-between gap-4 py-3">
+                <!-- Brand Logo -->
+                <a href="#" class="flex items-center gap-3 group" aria-label="DrogaMarys logo">
+                    <img
+                        src="https://drogamarys.com.br/backoffice/uploads/loja/logo/logo-drogamarys-300-03.jpg"
+                        alt="DrogaMarys"
+                        class="h-12 sm:h-14 w-auto object-contain drop-shadow-sm"
+                    >
+                    <div class="hidden sm:block">
+                        <span class="text-xs font-semibold tracking-wider text-brand-gold uppercase block">Grupo A • Ouvidoria</span>
+                    </div>
+                </a>
+
+                <!-- Management access -->
+                <a href="painel-gestao.html" target="_blank" rel="noopener" class="flex shrink-0 items-center gap-2 rounded-lg border border-slate-300 bg-slate-100 px-3.5 py-2 text-xs font-semibold text-brand-navy transition hover:bg-slate-200">
+                        <i class="fa-solid fa-chart-pie text-brand-gold"></i>
+                        <span class="hidden sm:inline">Painel de Gestão</span>
+                        <span class="sm:hidden">Painel</span>
+                </a>
+            </div>
+
+            <nav aria-label="Navegação principal" class="mb-3 flex overflow-x-auto rounded-full bg-brand-navy text-white shadow-md">
+                <a href="#inicio" class="min-w-fit flex-1 border-r border-white/15 px-3 py-3 text-center text-xs font-bold uppercase text-white transition-colors hover:bg-brand-slate sm:px-4 sm:text-sm">Início</a>
+                <a href="#categorias" class="min-w-fit flex-1 border-r border-white/15 px-3 py-3 text-center text-xs font-bold uppercase text-white transition-colors hover:bg-brand-slate sm:px-4 sm:text-sm">Categorias</a>
+                <a href="#como-funciona" class="min-w-fit flex-1 border-r border-white/15 px-3 py-3 text-center text-xs font-bold uppercase text-white transition-colors hover:bg-brand-slate sm:px-4 sm:text-sm">Como Funciona</a>
+                <a href="#compromissos" class="min-w-fit flex-1 border-r border-white/15 px-3 py-3 text-center text-xs font-bold uppercase text-white transition-colors hover:bg-brand-slate sm:px-4 sm:text-sm">Compromissos</a>
+                <a href="#consultar-protocolo" class="min-w-fit flex-1 border-r border-white/15 px-3 py-3 text-center text-xs font-bold uppercase text-white transition-colors hover:bg-brand-slate sm:px-4 sm:text-sm">Acompanhar</a>
+                <a href="#relato" class="min-w-fit flex-1 rounded-r-full bg-brand-gold px-3 py-3 text-center text-xs font-bold uppercase text-white transition-colors hover:bg-brand-goldHover sm:px-4 sm:text-sm">Fazer Relato</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section id="inicio" class="relative text-white py-16 lg:py-24 overflow-hidden" style="background-image: url('https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=1600&q=80'); background-size: cover; background-position: center; background-repeat: no-repeat;">
+        <!-- Background decorative elements -->
+        <div class="absolute inset-0 bg-[#00367D]/80 backdrop-blur-[1px]"></div>
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+            <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-brand-yellow blur-3xl"></div>
+            <div class="absolute top-1/2 right-0 w-80 h-80 rounded-full bg-blue-500 blur-3xl"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700 text-brand-yellow text-xs font-semibold">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Canal Oficial de Ouvidoria & Compliance</span>
+                    </div>
+
+                    <h1 class="brand-headline text-4xl sm:text-5xl lg:text-[5.2rem] text-white leading-none">
+                        <span class="brand-white block">OUVIDORIA</span>
+                        <span class="block">
+                            <span class="brand-white">REDE</span>
+                            <span class="brand-red"> DROGAMARYS</span>
+                            <span class="brand-white"> — GRUPO</span>
+                        </span>
+                        <span class="brand-white block">A</span>
+                    </h1>
+
+                    <p class="text-slate-300 text-lg max-w-2xl font-light leading-relaxed">
+                        <strong class="text-white font-semibold">Sua voz importa. Nós queremos ouvir você.</strong><br>
+                        Este é um canal direto, independente e sigiloso entre você e a gestão do Grupo A. Aqui você pode relatar situações, fazer sugestões, registrar elogios ou tirar dúvidas.
+                    </p>
+
+                    <!-- Feature Badges -->
+                    <div class="pt-2 grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-xl mx-auto lg:mx-0">
+                        <div class="bg-slate-800/60 backdrop-blur border border-slate-700 p-3 rounded-xl flex items-center gap-3">
+                            <i class="fa-solid fa-user-secret text-brand-yellow text-xl"></i>
+                            <div class="text-left">
+                                <p class="text-xs font-bold text-white">100% Anônimo</p>
+                                <p class="text-[10px] text-slate-400">Opção de não identificação</p>
+                            </div>
+                        </div>
+                        <div class="bg-slate-800/60 backdrop-blur border border-slate-700 p-3 rounded-xl flex items-center gap-3">
+                            <i class="fa-solid fa-lock text-emerald-400 text-xl"></i>
+                            <div class="text-left">
+                                <p class="text-xs font-bold text-white">Sigiloso</p>
+                                <p class="text-[10px] text-slate-400">Proteção total de dados</p>
+                            </div>
+                        </div>
+                        <div class="bg-slate-800/60 backdrop-blur border border-slate-700 p-3 rounded-xl flex items-center gap-3 col-span-2 sm:col-span-1">
+                            <i class="fa-solid fa-scale-balanced text-blue-400 text-xl"></i>
+                            <div class="text-left">
+                                <p class="text-xs font-bold text-white">Sem Retaliação</p>
+                                <p class="text-[10px] text-slate-400">Garantia institucional</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 flex flex-wrap justify-center lg:justify-start gap-4">
+                        <a href="#relato" class="gold-gradient hover:opacity-95 text-white px-8 py-3.5 rounded-xl text-base font-bold shadow-lg hover:shadow-xl transition flex items-center gap-3">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                            <span>Enviar um Relato Agora</span>
+                        </a>
+                        <a href="#consultar-protocolo" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 px-6 py-3.5 rounded-xl text-base font-semibold transition flex items-center gap-2">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <span>Consultar Protocolo</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Banner Store Mockup Image Card -->
+                <div class="lg:col-span-5 relative">
+                    <div class="relative bg-slate-800 p-2 rounded-2xl shadow-2xl border border-slate-700 overflow-hidden transform hover:-translate-y-1 transition duration-300">
+                        <div class="relative h-64 sm:h-80 rounded-xl overflow-hidden bg-slate-900">
+                            <!-- Store front simulation background -->
+                            <div class="absolute inset-0 bg-center bg-no-repeat bg-contain opacity-95" style="background-image: url('https://drogamarys.com.br/backoffice/uploads/loja/logo/logo-drogamarys-300-03.jpg'); background-size: contain; background-position: center center;"></div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-brand-navy via-brand-navy/55 to-transparent"></div>
+                            
+                            <div class="absolute top-4 left-4 right-4 flex justify-between items-center">
+                                <span class="bg-brand-navy/90 border border-slate-600 text-brand-yellow text-xs font-bold px-3 py-1 rounded-full shadow">
+                                    <i class="fa-solid fa-store mr-1"></i> Lojas & Matriz
+                                </span>
+                                <span class="bg-emerald-600/90 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
+                                    Canal Ativo 24/7
+                                </span>
+                            </div>
+
+                            <div class="absolute bottom-4 left-4 right-4 text-left p-4 bg-slate-900/90 backdrop-blur border border-slate-700 rounded-xl">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-lg bg-brand-yellow text-brand-navy flex items-center justify-center font-black text-xl">
+                                        A
+                                    </div>
+                                    <div>
+                                        <h4 class="text-sm font-bold text-white">Grupo A - Drogamarys</h4>
+                                        <p class="text-xs text-slate-300">Cuidar da nossa equipe é cuidar da nossa rede.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CATEGORIES SECTION ("O que você pode relatar?") -->
+    <section id="categorias" class="py-16 bg-white border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="text-brand-gold font-extrabold text-xs uppercase tracking-wider bg-amber-50 px-3 py-1 rounded-full border border-amber-200">Tipos de Ocorrência</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-brand-navy mt-2">O Que Você Pode Relatar?</h2>
+                <p class="text-slate-600 mt-2 text-sm sm:text-base">Clique em uma categoria para iniciar diretamente o formulário com o assunto pré-selecionado.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div onclick="selectCategoryAndScroll('Denúncia de Irregularidade')" class="group p-6 bg-slate-50 hover:bg-amber-50/50 rounded-2xl border border-slate-200 hover:border-brand-gold/50 shadow-sm hover:shadow-md transition cursor-pointer flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-red-100 text-red-600 flex items-center justify-center text-xl font-bold group-hover:scale-110 transition-transform flex-shrink-0">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 group-hover:text-brand-gold transition-colors">Denúncia de Irregularidade</h3>
+                        <p class="text-xs text-slate-500 mt-1">Fraudes, furtos, desvios ou descumprimento de leis e políticas.</p>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div onclick="selectCategoryAndScroll('Assédio Moral / Sexual')" class="group p-6 bg-slate-50 hover:bg-amber-50/50 rounded-2xl border border-slate-200 hover:border-brand-gold/50 shadow-sm hover:shadow-md transition cursor-pointer flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center text-xl font-bold group-hover:scale-110 transition-transform flex-shrink-0">
+                        <i class="fa-solid fa-users-slash"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 group-hover:text-brand-gold transition-colors">Assédio Moral ou Sexual</h3>
+                        <p class="text-xs text-slate-500 mt-1">Condutas abusivas, desrespeito ou intimidação no trabalho.</p>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div onclick="selectCategoryAndScroll('Problemas com Gestão')" class="group p-6 bg-slate-50 hover:bg-amber-50/50 rounded-2xl border border-slate-200 hover:border-brand-gold/50 shadow-sm hover:shadow-md transition cursor-pointer flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl font-bold group-hover:scale-110 transition-transform flex-shrink-0">
+                        <i class="fa-solid fa-user-gear"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 group-hover:text-brand-gold transition-colors">Problemas com Gestão</h3>
+                        <p class="text-xs text-slate-500 mt-1">Liderança inadequada, abusos de poder ou favorecimentos.</p>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div onclick="selectCategoryAndScroll('Operação da Loja')" class="group p-6 bg-slate-50 hover:bg-amber-50/50 rounded-2xl border border-slate-200 hover:border-brand-gold/50 shadow-sm hover:shadow-md transition cursor-pointer flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl font-bold group-hover:scale-110 transition-transform flex-shrink-0">
+                        <i class="fa-solid fa-store"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 group-hover:text-brand-gold transition-colors">Operação da Loja & Processos</h3>
+                        <p class="text-xs text-slate-500 mt-1">Falhas operacionais, estocagem, estoque ou sistemas de venda.</p>
+                    </div>
+                </div>
+
+                <!-- Card 5 -->
+                <div onclick="selectCategoryAndScroll('Conflito de Trabalho')" class="group p-6 bg-slate-50 hover:bg-amber-50/50 rounded-2xl border border-slate-200 hover:border-brand-gold/50 shadow-sm hover:shadow-md transition cursor-pointer flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl font-bold group-hover:scale-110 transition-transform flex-shrink-0">
+                        <i class="fa-solid fa-people-arrows"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 group-hover:text-brand-gold transition-colors">Conflitos entre Colegas</h3>
+                        <p class="text-xs text-slate-500 mt-1">Desentendimentos, falta de cooperação ou clima organizacional.</p>
+                    </div>
+                </div>
+
+                <!-- Card 6 -->
+                <div onclick="selectCategoryAndScroll('Segurança do Trabalho')" class="group p-6 bg-slate-50 hover:bg-amber-50/50 rounded-2xl border border-slate-200 hover:border-brand-gold/50 shadow-sm hover:shadow-md transition cursor-pointer flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl font-bold group-hover:scale-110 transition-transform flex-shrink-0">
+                        <i class="fa-solid fa-shield-virus"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 group-hover:text-brand-gold transition-colors">Condições de Segurança</h3>
+                        <p class="text-xs text-slate-500 mt-1">Riscos à saúde, falta de EPIs ou infraestrutura perigosa.</p>
+                    </div>
+                </div>
+
+                <!-- Card 7 -->
+                <div onclick="selectCategoryAndScroll('Sugestão de Melhorias')" class="group p-6 bg-slate-50 hover:bg-amber-50/50 rounded-2xl border border-slate-200 hover:border-brand-gold/50 shadow-sm hover:shadow-md transition cursor-pointer flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-yellow-100 text-yellow-700 flex items-center justify-center text-xl font-bold group-hover:scale-110 transition-transform flex-shrink-0">
+                        <i class="fa-regular fa-lightbulb"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 group-hover:text-brand-gold transition-colors">Sugestão de Melhorias</h3>
+                        <p class="text-xs text-slate-500 mt-1">Ideias para otimizar a rotina, atendimento ou ambiente de trabalho.</p>
+                    </div>
+                </div>
+
+                <!-- Card 8 -->
+                <div onclick="selectCategoryAndScroll('Elogios e Reconhecimentos')" class="group p-6 bg-slate-50 hover:bg-amber-50/50 rounded-2xl border border-slate-200 hover:border-brand-gold/50 shadow-sm hover:shadow-md transition cursor-pointer flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-teal-100 text-teal-600 flex items-center justify-center text-xl font-bold group-hover:scale-110 transition-transform flex-shrink-0">
+                        <i class="fa-solid fa-thumbs-up"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 group-hover:text-brand-gold transition-colors">Elogios e Reconhecimentos</h3>
+                        <p class="text-xs text-slate-500 mt-1">Reconhecer boas atitudes de colegas, gerentes ou processos eficientes.</p>
+                    </div>
+                </div>
+
+                <!-- Card 9 -->
+                <div onclick="selectCategoryAndScroll('Outros Assuntos')" class="group p-6 bg-slate-50 hover:bg-amber-50/50 rounded-2xl border border-slate-200 hover:border-brand-gold/50 shadow-sm hover:shadow-md transition cursor-pointer flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-slate-200 text-slate-700 flex items-center justify-center text-xl font-bold group-hover:scale-110 transition-transform flex-shrink-0">
+                        <i class="fa-solid fa-ellipsis"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 group-hover:text-brand-gold transition-colors">Outros Assuntos</h3>
+                        <p class="text-xs text-slate-500 mt-1">Situações não enquadradas nas categorias anteriores.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS SECTION -->
+    <section id="como-funciona" class="py-16 bg-slate-50 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-brand-navy font-bold text-xs uppercase tracking-wider bg-slate-200 px-3 py-1 rounded-full">Passo a Passo</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-brand-navy mt-2">Como Funciona o Seu Relato?</h2>
+                <p class="text-slate-600 text-sm mt-1">Processo simples, rápido e totalmente protegido.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 relative">
+                <!-- Step 1 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative text-center">
+                    <div class="w-10 h-10 rounded-full bg-brand-navy text-brand-yellow font-bold text-lg flex items-center justify-center mx-auto mb-4">1</div>
+                    <div class="text-brand-gold text-2xl mb-2"><i class="fa-solid fa-store"></i></div>
+                    <h3 class="font-bold text-slate-900 text-base">Selecione sua unidade</h3>
+                    <p class="text-xs text-slate-500 mt-1">Indique em qual farmácia ou setor do Grupo A o fato ocorreu.</p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative text-center">
+                    <div class="w-10 h-10 rounded-full bg-brand-navy text-brand-yellow font-bold text-lg flex items-center justify-center mx-auto mb-4">2</div>
+                    <div class="text-brand-gold text-2xl mb-2"><i class="fa-solid fa-list-check"></i></div>
+                    <h3 class="font-bold text-slate-900 text-base">Escolha o assunto</h3>
+                    <p class="text-xs text-slate-500 mt-1">Defina a natureza da ocorrência e se deseja se identificar.</p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative text-center">
+                    <div class="w-10 h-10 rounded-full bg-brand-navy text-brand-yellow font-bold text-lg flex items-center justify-center mx-auto mb-4">3</div>
+                    <div class="text-brand-gold text-2xl mb-2"><i class="fa-solid fa-pen-line"></i></div>
+                    <h3 class="font-bold text-slate-900 text-base">Escreva seu relato</h3>
+                    <p class="text-xs text-slate-500 mt-1">Detalhe os fatos, datas, nomes e anexe evidências se houver.</p>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative text-center">
+                    <div class="w-10 h-10 rounded-full bg-brand-navy text-brand-yellow font-bold text-lg flex items-center justify-center mx-auto mb-4">4</div>
+                    <div class="text-brand-gold text-2xl mb-2"><i class="fa-solid fa-paper-plane"></i></div>
+                    <h3 class="font-bold text-slate-900 text-base">Envie com segurança</h3>
+                    <p class="text-xs text-slate-500 mt-1">Receba seu número de protocolo para acompanhar a tratativa.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- REPORT FORM SECTION -->
+    <section id="relato" class="py-16 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden">
+                <!-- Form Header -->
+                <div class="bg-brand-navy p-6 sm:p-8 text-white relative">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-xl bg-brand-yellow text-brand-navy flex items-center justify-center text-2xl font-black">
+                            <i class="fa-solid fa-bullhorn"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold">Formulário de Ouvidoria</h2>
+                            <p class="text-xs sm:text-sm text-slate-300">Preencha os campos abaixo. Suas informações serão tratadas com total sigilo.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Content -->
+                <form id="ouvidoriaForm" onsubmit="handleFormSubmit(event)" class="p-6 sm:p-8 space-y-8">
+
+                    <!-- Field 1: Select Store Unit -->
+                    <div class="space-y-2">
+                        <label for="unidade" class="block text-sm font-bold text-slate-900">
+                            1. Qual é a sua unidade / loja do Grupo A? <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <select id="unidade" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-800 focus:ring-2 focus:ring-brand-gold focus:border-brand-gold outline-none transition appearance-none">
+                                <option value="" disabled selected>Selecione a sua loja ou setor...</option>
+                                <optgroup label="Lojas atualizadas">
+                                    <option value="Loja 1 - CANAA COM DE PROD FARM LTDA - Av. Aderup nº 595">Loja 1 - CANAA COM DE PROD FARM LTDA - Av. Aderup nº 595 - CEP 74415-010</option>
+                                    <option value="Loja 3 - AVIÃO MARYS COMERCIO DE MEDICAMENTOS LTDA - PC Santos Dumont Nº 63">Loja 3 - AVIÃO MARYS COMERCIO DE MEDICAMENTOS LTDA - PC Santos Dumont Nº 63 - CEP 74870-050</option>
+                                    <option value="Loja 4 - RADIAL MARYS COMERCIO DE MEDICAMENTOS LTDA - Av. Segunda Radial nº 258">Loja 4 - RADIAL MARYS COMERCIO DE MEDICAMENTOS LTDA - Av. Segunda Radial nº 258 - CEP 74520-950</option>
+                                    <option value="Loja 5 - DROGAMARTINS COM DE PROD FARM LTDA - Av. Alameda Contorno nº 2452 Q57 LT14">Loja 5 - DROGAMARTINS COM DE PROD FARM LTDA - Av. Alameda Contorno nº 2452 Q57 LT14 - CEP 74563-120</option>
+                                    <option value="Loja 6 - VIARIO MARYS COMERCIO DE MEDICAMENTOS LTDA - Av. da Liberdade, Quadra 80, Lote 01, nº 461">Loja 6 - VIARIO MARYS COMERCIO DE MEDICAMENTOS LTDA - Av. da Liberdade, Quadra 80, Lote 01, nº 461 - CEP 74354-075</option>
+                                    <option value="Loja 8 - ALMÊ COM DE PRODUTOS FARM LTDA - Av. José Rodrigues de Morais nº 1979B">Loja 8 - ALMÊ COM DE PRODUTOS FARM LTDA - Av. José Rodrigues de Morais nº 1979B - CEP 74535-820</option>
+                                    <option value="Loja 9 - CANÊDO FARMA - Av. Dom Emanuel, Q37 LT10">Loja 9 - CANÊDO FARMA - Av. Dom Emanuel, Q37 LT10 - CEP 75250-870</option>
+                                    <option value="Loja 11 - SUPERMARYS COMERCIO DE MEDICAMENTOS LTDA - Av. C1, Qd. 211 LT01">Loja 11 - SUPERMARYS COMERCIO DE MEDICAMENTOS LTDA - Av. C1, Qd. 211 LT01 - CEP 74250-870</option>
+                                    <option value="Loja 12 - MEGA MARYS COM MEDIC FARM LTDA - Av. Pedro Ludovico nº 708, Qd. 150 LT01">Loja 12 - MEGA MARYS COM MEDIC FARM LTDA - Av. Pedro Ludovico nº 708, Qd. 150 LT01 - CEP 74428-060</option>
+                                    <option value="Loja 13 - HIPERMARYS COM PROD FARM LTDA - Av. Aderup nº 268, Qd. 221 LT01">Loja 13 - HIPERMARYS COM PROD FARM LTDA - Av. Aderup nº 268, Qd. 221 LT01 - CEP 74428-050</option>
+                                    <option value="Loja 16 - REDENÇÃO MARYS COM PROD FARM LTDA - Av. Gonzaga Jaime nº 172, Qd. 32 LT20">Loja 16 - REDENÇÃO MARYS COM PROD FARM LTDA - Av. Gonzaga Jaime nº 172, Qd. 32 LT20 - CEP 74846-380</option>
+                                    <option value="Loja 17 - VILA MUTIRÃO COMERCIO DE MEDICAMENTOS E PERFUMARIA LTDA - Av. do Povo, 1H, Quadra 18, Lote 62">Loja 17 - VILA MUTIRÃO COMERCIO DE MEDICAMENTOS E PERFUMARIA LTDA - Av. do Povo, 1H, Quadra 18, Lote 62 - CEP 74495-150</option>
+                                    <option value="Loja 18 - NOVAMARYS COMERCIO DE MEDICAMENTOS LTDA - Rua Padre Monte nº 974, Qd. 13 LT11">Loja 18 - NOVAMARYS COMERCIO DE MEDICAMENTOS LTDA - Rua Padre Monte nº 974, Qd. 13 LT11 - CEP 74495-150</option>
+                                    <option value="Loja 19 - LIDERMARYS COMERCIO DE MEDICAMENTOS LTDA - Av. Milão nº 1582, Qd. CP11 LT01">Loja 19 - LIDERMARYS COMERCIO DE MEDICAMENTOS LTDA - Av. Milão nº 1582, Qd. CP11 LT01 - CEP 74373-270</option>
+                                    <option value="Loja 20 - DROGARIA SETOR MAYSA COM MEDICAMENTOS E PERFUMARIA LTDA - Av. Elizabeth Marques nº 175, Quadra 18, Lote 12">Loja 20 - DROGARIA SETOR MAYSA COM MEDICAMENTOS E PERFUMARIA LTDA - Av. Elizabeth Marques nº 175, Quadra 18, Lote 12 - CEP 75358-307</option>
+                                    <option value="Loja 21 - MARECHAL RONDON COMERCIO DE MEDICAMENTOS E PERFUMARIA LTDA - Av. Marechal Rondon nº 844, Quadra 04, Lote">Loja 21 - MARECHAL RONDON COMERCIO DE MEDICAMENTOS E PERFUMARIA LTDA - Av. Marechal Rondon nº 844, Quadra 04, Lote - CEP 74880-540</option>
+                                    <option value="Loja 22 - MARYSFARMA COM MEDIC FARM LTDA - Rua C-183 nº 24, Qd. 488 LT01">Loja 22 - MARYSFARMA COM MEDIC FARM LTDA - Rua C-183 nº 24, Qd. 488 LT01 - CEP 74275-210</option>
+                                    <option value="Loja 23 - LINDAMARYS COM MEDIC LTDA - Av. das Bandeiras nº 654, Qd. 24 LT14">Loja 23 - LINDAMARYS COM MEDIC LTDA - Av. das Bandeiras nº 654, Qd. 24 LT14 - CEP 74428-100</option>
+                                    <option value="Loja 24 - MORADA DO MORRO COMERCIO DE MEDICAMENTOS E PERFUMARIA LTDA - Av. do Comércio 2N">Loja 24 - MORADA DO MORRO COMERCIO DE MEDICAMENTOS E PERFUMARIA LTDA - Av. do Comércio 2N - CEP 74846-540</option>
+                                    <option value="Loja 25 - VIDAMARYS COMERCIO DE MEDICAMENTOS LTDA - Alameda Leopoldo de Bulhões, Qd. 07 LT">Loja 25 - VIDAMARYS COMERCIO DE MEDICAMENTOS LTDA - Alameda Leopoldo de Bulhões, Qd. 07 LT - CEP 74279-020</option>
+                                    <option value="Loja 26 - FARMARYS COMERCIO DE MEDICAMENTOS LTDA - Av. Tropical, Qd. 09 LT01">Loja 26 - FARMARYS COMERCIO DE MEDICAMENTOS LTDA - Av. Tropical, Qd. 09 LT01 - CEP 74950-400</option>
+                                    <option value="Loja 28 - AMERICAMARYS COMERCIO DE MEDICAMENTOS LTDA - Avenida C-205, Qd. 488 LT01 Sala 05">Loja 28 - AMERICAMARYS COMERCIO DE MEDICAMENTOS LTDA - Avenida C-205, Qd. 488 LT01 Sala 05 - CEP 74958-070</option>
+                                    <option value="Loja 31 - LARANJEIRAS MARYS COM DE PROD FARMAC LTDA - Alameda Contorno nº 3063, Qd. 04 LT06/14">Loja 31 - LARANJEIRAS MARYS COM DE PROD FARMAC LTDA - Alameda Contorno nº 3063, Qd. 04 LT06/14 - CEP 75881-432</option>
+                                    <option value="Loja 32 - PLUS MARYS COMERCIO DE MEDICAMENTOS LTDA - Av. Dom Emanuel nº 696, Qd. 1A LT1-R Sala">Loja 32 - PLUS MARYS COMERCIO DE MEDICAMENTOS LTDA - Av. Dom Emanuel nº 696, Qd. 1A LT1-R Sala - CEP 74428-010</option>
+                                    <option value="Loja 40 - AMAZON MARYS COMERCIO DE MEDICAMENTOS LTDA - Av. Dona Terezinha de Morais, Qd. 135 LT01">Loja 40 - AMAZON MARYS COMERCIO DE MEDICAMENTOS LTDA - Av. Dona Terezinha de Morais, Qd. 135 LT01 - CEP 74520-010</option>
+                                    <option value="Loja 44 - NORTEMARYS COMERCIO DE MEDICAMENTOS LTDA - Avenida Cunha Gago nº 827, Qd. 49 LT11">Loja 44 - NORTEMARYS COMERCIO DE MEDICAMENTOS LTDA - Avenida Cunha Gago nº 827, Qd. 49 LT11 - CEP 74495-160</option>
+                                    <option value="Loja 41 - CENTRAL MARYS COMERCIO DE MEDICAMENTOS LTDA - Av. Central nº 855, Qd. 60 LT01 Sala 01">Loja 41 - CENTRAL MARYS COMERCIO DE MEDICAMENTOS LTDA - Av. Central nº 855, Qd. 60 LT01 Sala 01 - CEP 74850-400</option>
+                                    <option value="Loja 47 - URIAS MARYS COMERCIO DE MEDICAMENTOS LTDA - Avenida Rio Branco, Quadra LT27">Loja 47 - URIAS MARYS COMERCIO DE MEDICAMENTOS LTDA - Avenida Rio Branco, Quadra LT27 - CEP 74428-010</option>
+                                    <option value="Loja 52 - VIVAMARYS COMERCIO DE MEDICAMENTOS LTDA - Av. Gabriel Henrique de Araújo nº 1738, Qd. 05 Lote">Loja 52 - VIVAMARYS COMERCIO DE MEDICAMENTOS LTDA - Av. Gabriel Henrique de Araújo nº 1738, Qd. 05 Lote - CEP 74495-070</option>
+                                </optgroup>
+                            </select>
+                            <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-slate-500">
+                                <i class="fa-solid fa-chevron-down text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Field 2: Select Subject Category -->
+                    <div class="space-y-3">
+                        <label class="block text-sm font-bold text-slate-900">
+                            2. Sobre o que você deseja relatar? <span class="text-red-500">*</span>
+                        </label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" id="categoryPillContainer">
+                            <!-- Category Options -->
+                            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-amber-50/60 cursor-pointer transition text-xs font-medium text-slate-700">
+                                <input type="radio" name="categoria" value="Denúncia de Irregularidade" required class="text-brand-gold focus:ring-brand-gold">
+                                <span>Denúncia de Irregularidade</span>
+                            </label>
+
+                            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-amber-50/60 cursor-pointer transition text-xs font-medium text-slate-700">
+                                <input type="radio" name="categoria" value="Assédio Moral / Sexual" class="text-brand-gold focus:ring-brand-gold">
+                                <span>Assédio Moral / Sexual</span>
+                            </label>
+
+                            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-amber-50/60 cursor-pointer transition text-xs font-medium text-slate-700">
+                                <input type="radio" name="categoria" value="Problemas com Gestão" class="text-brand-gold focus:ring-brand-gold">
+                                <span>Problemas com Liderança</span>
+                            </label>
+
+                            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-amber-50/60 cursor-pointer transition text-xs font-medium text-slate-700">
+                                <input type="radio" name="categoria" value="Operação da Loja" class="text-brand-gold focus:ring-brand-gold">
+                                <span>Operação de Loja / Processos</span>
+                            </label>
+
+                            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-amber-50/60 cursor-pointer transition text-xs font-medium text-slate-700">
+                                <input type="radio" name="categoria" value="Conflito de Trabalho" class="text-brand-gold focus:ring-brand-gold">
+                                <span>Conflito entre Colegas</span>
+                            </label>
+
+                            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-amber-50/60 cursor-pointer transition text-xs font-medium text-slate-700">
+                                <input type="radio" name="categoria" value="Segurança do Trabalho" class="text-brand-gold focus:ring-brand-gold">
+                                <span>Condições de Segurança</span>
+                            </label>
+
+                            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-amber-50/60 cursor-pointer transition text-xs font-medium text-slate-700">
+                                <input type="radio" name="categoria" value="Sugestão de Melhorias" class="text-brand-gold focus:ring-brand-gold">
+                                <span>Sugestão de Melhoria</span>
+                            </label>
+
+                            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-amber-50/60 cursor-pointer transition text-xs font-medium text-slate-700">
+                                <input type="radio" name="categoria" value="Elogios e Reconhecimentos" class="text-brand-gold focus:ring-brand-gold">
+                                <span>Elogios e Reconhecimentos</span>
+                            </label>
+
+                            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-amber-50/60 cursor-pointer transition text-xs font-medium text-slate-700">
+                                <input type="radio" name="categoria" value="Outros Assuntos" class="text-brand-gold focus:ring-brand-gold">
+                                <span>Outros Assuntos</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Field 3: Identification Option -->
+                    <div class="space-y-3 bg-amber-50/50 p-5 rounded-2xl border border-amber-200">
+                        <label class="block text-sm font-bold text-slate-900">
+                            3. Você deseja se identificar no relato? <span class="text-red-500">*</span>
+                        </label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Radio Option: Anonymous -->
+                            <label onclick="toggleIdentityFields(false)" class="flex items-start gap-3 p-4 rounded-xl border-2 border-slate-300 bg-white hover:border-brand-gold cursor-pointer transition">
+                                <input type="radio" name="identificacao" value="anonimo" checked class="mt-1 text-brand-gold focus:ring-brand-gold">
+                                <div>
+                                    <span class="block text-sm font-bold text-slate-900">Não, prefiro manter anonimato</span>
+                                    <span class="block text-xs text-slate-500 mt-0.5">Seus dados pessoais não serão solicitados nem gravados.</span>
+                                </div>
+                            </label>
+
+                            <!-- Radio Option: Identified -->
+                            <label onclick="toggleIdentityFields(true)" class="flex items-start gap-3 p-4 rounded-xl border-2 border-slate-300 bg-white hover:border-brand-gold cursor-pointer transition">
+                                <input type="radio" name="identificacao" value="identificado" class="mt-1 text-brand-gold focus:ring-brand-gold">
+                                <div>
+                                    <span class="block text-sm font-bold text-slate-900">Sim, quero me identificar</span>
+                                    <span class="block text-xs text-slate-500 mt-0.5">Permite retorno direto sobre a apuração do relato.</span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Conditional Personal Details Fields -->
+                        <div id="identificacaoFields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-amber-200">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Seu Nome Completo</label>
+                                <input type="text" id="nomeUser" placeholder="Ex: João da Silva" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 focus:ring-2 focus:ring-brand-gold outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">E-mail para Contato</label>
+                                <input type="email" id="emailUser" placeholder="joao@email.com" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 focus:ring-2 focus:ring-brand-gold outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Telefone / Celular</label>
+                                <input type="tel" id="telefoneUser" placeholder="(61) 90000-0000" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 focus:ring-2 focus:ring-brand-gold outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Seu Cargo / Setor</label>
+                                <input type="text" id="cargoUser" placeholder="Ex: Balconista, Farmacêutico" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 focus:ring-2 focus:ring-brand-gold outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Field 4: Detailed Message -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center">
+                            <label for="relatoTexto" class="block text-sm font-bold text-slate-900">
+                                4. Detalhe o que aconteceu <span class="text-red-500">*</span>
+                            </label>
+                            <span class="text-xs text-slate-400" id="charCounter">0 / 2000 caracteres</span>
+                        </div>
+                        <textarea id="relatoTexto" required maxlength="2000" rows="6" oninput="updateCharCount(this)" placeholder="Descreva os fatos com o máximo de detalhes possível: O que aconteceu? Quando ocorreu (datas e horários)? Quem esteve envolvido? Onde ocorreu?" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-4 text-sm text-slate-800 focus:ring-2 focus:ring-brand-gold focus:border-brand-gold outline-none transition"></textarea>
+                    </div>
+
+                    <!-- Field 5: File Attachment Simulation -->
+                    <div class="space-y-2">
+                        <label class="block text-sm font-bold text-slate-900">
+                            5. Deseja anexar algum arquivo / evidência? <span class="text-xs font-normal text-slate-500">(Opcional)</span>
+                        </label>
+                        <div class="border-2 border-dashed border-slate-300 hover:border-brand-gold rounded-2xl p-6 text-center bg-slate-50 hover:bg-amber-50/30 transition cursor-pointer relative" id="dropArea" onclick="document.getElementById('fileInput').click()">
+                            <input type="file" id="fileInput" multiple onchange="handleFileSelect(event)" class="hidden">
+                            <i class="fa-solid fa-cloud-arrow-up text-3xl text-brand-gold mb-2"></i>
+                            <p class="text-sm font-semibold text-slate-700">Clique para selecionar arquivos ou arraste para esta área</p>
+                            <p class="text-xs text-slate-400 mt-1">Fotos, imagens, documentos PDF, planilhas ou áudios (Máx: 10MB por arquivo)</p>
+                        </div>
+                        <div id="filePreviewList" class="flex flex-wrap gap-2 pt-2"></div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="pt-4 border-t border-slate-200">
+                        <button type="submit" id="btnSubmitRelato" class="w-full gold-gradient hover:opacity-95 text-white font-extrabold text-base py-4 rounded-xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-3">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>ENVIAR RELATO SEGURO</span>
+                        </button>
+                        <p class="text-center text-xs text-slate-400 mt-3 flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-shield"></i> Sua transmissão é encriptada e protegida pelas diretrizes do Grupo A.
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROTOCOL TRACKER SECTION -->
+    <section id="consultar-protocolo" class="py-16 bg-slate-900 text-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <span class="text-brand-yellow font-bold text-xs uppercase tracking-wider bg-slate-800 px-3 py-1 rounded-full border border-slate-700">Transparência & Acompanhamento</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mt-3">Acompanhar Status do Seu Relato</h2>
+            <p class="text-slate-400 text-sm mt-2 max-w-xl mx-auto">Insira o seu número de protocolo gerado no envio para consultar a fase atual da apuração interna.</p>
+
+            <div class="mt-8 max-w-xl mx-auto bg-slate-800 p-3 rounded-2xl border border-slate-700 flex flex-col sm:flex-row gap-2 shadow-xl">
+                <input type="text" id="protocolInput" placeholder="Ex: #DM-2026-89412" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:ring-2 focus:ring-brand-gold outline-none uppercase font-mono">
+                <button onclick="checkProtocolStatus()" class="gold-gradient text-white font-bold px-6 py-3 rounded-xl hover:opacity-90 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span>Buscar Status</span>
+                </button>
+            </div>
+
+            <!-- Protocol Result Box -->
+            <div id="protocolResult" class="hidden mt-6 max-w-xl mx-auto bg-slate-800/90 border border-slate-700 rounded-2xl p-6 text-left space-y-4">
+                <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+                    <div>
+                        <span class="text-xs text-slate-400">Protocolo:</span>
+                        <h4 class="text-base font-extrabold font-mono text-brand-yellow" id="resProtocolNum">#DM-2026-89412</h4>
+                    </div>
+                    <span id="resStatusBadge" class="bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-bold px-3 py-1 rounded-full">
+                        Em Análise
+                    </span>
+                </div>
+                <div class="grid grid-cols-2 gap-4 text-xs">
+                    <div>
+                        <span class="text-slate-400 block">Data do Registro:</span>
+                        <span class="font-semibold text-white" id="resDate">--/--/2026</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">Unidade:</span>
+                        <span class="font-semibold text-white" id="resUnidade">Rede DrogaMarys</span>
+                    </div>
+                </div>
+                <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700/50">
+                    <span class="text-xs text-slate-400 block mb-1">Última Atualização da Comissão:</span>
+                    <p class="text-xs text-slate-200" id="resFeedback">O relato foi recebido pela Ouvidoria do Grupo A e está sob análise sigilosa do comitê de compliance.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- COMMITMENTS SECTION -->
+    <section id="compromissos" class="py-16 bg-slate-50 border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-brand-navy">Nossos Compromissos de Ouvidoria</h2>
+                <p class="text-slate-600 text-sm mt-1">Garantias institucionais da Rede DrogaMarys - Grupo A para todos os colaboradores e parceiros.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                    <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900">Confidencialidade</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">Seu relato será tratado de forma restrita e sigilosa apenas pelas pessoas estritamente necessárias.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-brand-gold flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900">Independência</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">A Ouvidoria atua como um canal imparcial e independente da gestão local da loja.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900">Tempestividade</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">Todos os relatos são analisados com agilidade dentro do prazo do processo de apuração.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                    <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900">Não Retaliação</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">Garantia absoluta contra qualquer tipo de represália ao denunciante de boa-fé.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-brand-navy text-white pt-12 pb-8 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-800">
+                <!-- Col 1 -->
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-lg bg-brand-yellow text-brand-navy flex items-center justify-center font-black">
+                            A
+                        </div>
+                        <span class="text-lg font-bold tracking-tight">DrogaMarys - Grupo A</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Falar também é cuidar da nossa rede.<br>
+                        Juntos, construímos um ambiente melhor para todos.
+                    </p>
+                </div>
+
+                <!-- Col 2 -->
+                <div class="space-y-2 text-xs text-slate-300">
+                    <h4 class="text-sm font-bold text-brand-yellow uppercase tracking-wider mb-2">Canais Diretos</h4>
+                    <p><i class="fa-regular fa-envelope text-brand-yellow w-5"></i> ouvidoria@drogamarysgrupoa.com.br</p>
+                    <p><i class="fa-solid fa-globe text-brand-yellow w-5"></i> ouvidoria.drogamarysgrupoa.com.br</p>
+                    <p><i class="fa-solid fa-phone text-brand-yellow w-5"></i> Atendimento Segunda a Sexta: 08:00 às 18:00</p>
+                </div>
+
+                <!-- Col 3 -->
+                <div class="space-y-2 text-xs text-slate-400">
+                    <h4 class="text-sm font-bold text-brand-yellow uppercase tracking-wider mb-2">Conformidade & Privacidade</h4>
+                    <p>Este sistema atende aos pré-requisitos da Lei Geral de Proteção de Dados (LGPD) e diretrizes do Programa de Integridade do Grupo A.</p>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-3">
+                <p>© 2026 Rede DrogaMarys - Grupo A. Todos os direitos reservados.</p>
+                <div class="flex gap-4">
+                    <a href="#" class="hover:text-slate-300">Termos de Uso</a>
+                    <a href="#" class="hover:text-slate-300">Política de Privacidade</a>
+                    <a href="painel-gestao.html" target="_blank" rel="noopener" class="text-brand-yellow hover:underline">Acesso Gestão</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <button id="voiceOmbudsmanToggle" class="voice-ombudsman-toggle" type="button" title="Assistente virtual de Ouvidoria" aria-label="Abrir assistente virtual de ouvidoria" aria-controls="voiceOmbudsmanPanel" aria-expanded="false">
+        <i class="fa-solid fa-user-astronaut" aria-hidden="true"></i>
+    </button>
+
+    <section id="voiceOmbudsmanPanel" class="voice-ombudsman-panel hidden" role="dialog" aria-labelledby="voiceOmbudsmanTitle" aria-modal="false">
+        <div class="voice-ombudsman-header">
+            <div class="voice-ombudsman-avatar"><i class="fa-solid fa-headset" aria-hidden="true"></i></div>
+            <div class="min-w-0">
+                <h2 id="voiceOmbudsmanTitle">Assistente de Ouvidoria</h2>
+                <p><span class="voice-ombudsman-status"></span> Atendimento sigiloso</p>
+            </div>
+            <button id="voiceOmbudsmanClose" class="voice-ombudsman-close" type="button" aria-label="Fechar assistente"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+        <div class="voice-ombudsman-content">
+            <p class="voice-ombudsman-intro">Conte o que aconteceu por texto ou voz. Vou organizar as informações no formulário para você revisar antes de enviar.</p>
+            <label class="voice-ombudsman-label" for="assistantCategory">Assunto</label>
+            <select id="assistantCategory" class="voice-ombudsman-control">
+                <option value="">Selecione o assunto</option>
+            </select>
+            <label class="voice-ombudsman-label" for="assistantUnit">Unidade</label>
+            <select id="assistantUnit" class="voice-ombudsman-control">
+                <option value="">Selecione a unidade</option>
+            </select>
+            <label class="voice-ombudsman-label" for="assistantReport">Seu relato</label>
+            <textarea id="assistantReport" class="voice-ombudsman-control voice-ombudsman-textarea" maxlength="2000" rows="5" placeholder="Descreva o que aconteceu, quando e onde."></textarea>
+            <button id="voiceOmbudsmanMic" class="voice-ombudsman-mic" type="button">
+                <i class="fa-solid fa-microphone" aria-hidden="true"></i>
+                <span>Falar meu relato</span>
+            </button>
+            <p id="voiceOmbudsmanStatus" class="voice-ombudsman-note" aria-live="polite">O microfone depende da permissão do navegador.</p>
+            <label class="voice-ombudsman-anonymous"><input id="assistantAnonymous" type="checkbox" checked> Quero manter meu relato anônimo</label>
+            <button id="voiceOmbudsmanContinue" class="voice-ombudsman-submit" type="button">Revisar no formulário <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+            <p class="voice-ombudsman-privacy">O relato só será registrado depois que você revisar e enviar o formulário.</p>
+        </div>
+    </section>
+
+    <!-- DASHBOARD MODAL DEMO (PAINEL DA GESTÃO) -->
+    <div id="dashboardModal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-5xl w-full max-h-[90vh] overflow-y-auto shadow-2xl text-white">
+            
+            <!-- Dashboard Modal Header -->
+            <div class="p-6 border-b border-slate-800 flex justify-between items-center sticky top-0 bg-slate-900 z-10">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-yellow text-brand-navy flex items-center justify-center font-bold text-xl">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold">PAINEL DA GESTÃO (USAC / INTERNO)</h3>
+                        <p class="text-xs text-slate-400">Visão Geral da Ouvidoria e Indicadores de Compliance - Grupo A</p>
+                    </div>
+                </div>
+                <button onclick="toggleDashboardModal()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-6">
+
+                <!-- Stat Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700">
+                        <span class="text-xs text-slate-400 block">Total de Relatos</span>
+                        <div class="flex items-baseline justify-between mt-2">
+                            <span class="text-3xl font-extrabold text-white" id="dashTotalCount">12</span>
+                            <span class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">+100%</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700">
+                        <span class="text-xs text-slate-400 block">Em Análise</span>
+                        <div class="flex items-baseline justify-between mt-2">
+                            <span class="text-3xl font-extrabold text-brand-yellow" id="dashAnalysisCount">8</span>
+                            <span class="text-xs font-semibold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded">Ativos</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700">
+                        <span class="text-xs text-slate-400 block">Concluídos</span>
+                        <div class="flex items-baseline justify-between mt-2">
+                            <span class="text-3xl font-extrabold text-emerald-400" id="dashDoneCount">25</span>
+                            <span class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">Resolvidos</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700">
+                        <span class="text-xs text-slate-400 block">Improcedentes</span>
+                        <div class="flex items-baseline justify-between mt-2">
+                            <span class="text-3xl font-extrabold text-slate-400" id="dashInvalidCount">45</span>
+                            <span class="text-xs font-semibold text-slate-400 bg-slate-500/10 px-2 py-0.5 rounded">Arquivados</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="grid lg:grid-cols-12 gap-6">
+                    <!-- Distribution Chart -->
+                    <div class="lg:col-span-6 bg-slate-800 p-5 rounded-2xl border border-slate-700">
+                        <h4 class="text-sm font-bold text-white mb-4 flex items-center justify-between">
+                            <span>Relatos por Categoria</span>
+                            <span class="text-xs text-slate-400 font-normal">Mês Atual</span>
+                        </h4>
+
+                        <!-- Custom Progress Bars for Categories -->
+                        <div class="space-y-3 text-xs">
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-slate-300">Denúncia de Irregularidade</span>
+                                    <span class="font-bold text-white">35%</span>
+                                </div>
+                                <div class="w-full bg-slate-700 rounded-full h-2">
+                                    <div class="bg-red-500 h-2 rounded-full" style="width: 35%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-slate-300">Assédio Moral / Sexual</span>
+                                    <span class="font-bold text-white">25%</span>
+                                </div>
+                                <div class="w-full bg-slate-700 rounded-full h-2">
+                                    <div class="bg-purple-500 h-2 rounded-full" style="width: 25%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-slate-300">Operação da Loja</span>
+                                    <span class="font-bold text-white">20%</span>
+                                </div>
+                                <div class="w-full bg-slate-700 rounded-full h-2">
+                                    <div class="bg-blue-500 h-2 rounded-full" style="width: 20%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-slate-300">Elogios e Sugestões</span>
+                                    <span class="font-bold text-white">15%</span>
+                                </div>
+                                <div class="w-full bg-slate-700 rounded-full h-2">
+                                    <div class="bg-emerald-500 h-2 rounded-full" style="width: 15%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-slate-300">Outros Assuntos</span>
+                                    <span class="font-bold text-white">5%</span>
+                                </div>
+                                <div class="w-full bg-slate-700 rounded-full h-2">
+                                    <div class="bg-slate-400 h-2 rounded-full" style="width: 5%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Store Breakdown -->
+                    <div class="lg:col-span-6 bg-slate-800 p-5 rounded-2xl border border-slate-700">
+                        <h4 class="text-sm font-bold text-white mb-4">Volume por Unidade (Lojas)</h4>
+                        <div class="space-y-2.5 text-xs">
+                            <div class="flex justify-between items-center p-2.5 bg-slate-900/60 rounded-xl">
+                                <span class="text-slate-300">Formosa - Centro</span>
+                                <span class="bg-brand-yellow/20 text-brand-yellow font-bold px-2.5 py-0.5 rounded-full">4 Ocorrências</span>
+                            </div>
+                            <div class="flex justify-between items-center p-2.5 bg-slate-900/60 rounded-xl">
+                                <span class="text-slate-300">Formosa - Formosinha</span>
+                                <span class="bg-brand-yellow/20 text-brand-yellow font-bold px-2.5 py-0.5 rounded-full">3 Ocorrências</span>
+                            </div>
+                            <div class="flex justify-between items-center p-2.5 bg-slate-900/60 rounded-xl">
+                                <span class="text-slate-300">Planaltina - DF</span>
+                                <span class="bg-brand-yellow/20 text-brand-yellow font-bold px-2.5 py-0.5 rounded-full">3 Ocorrências</span>
+                            </div>
+                            <div class="flex justify-between items-center p-2.5 bg-slate-900/60 rounded-xl">
+                                <span class="text-slate-300">Matriz Administrativa</span>
+                                <span class="bg-brand-yellow/20 text-brand-yellow font-bold px-2.5 py-0.5 rounded-full">2 Ocorrências</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Tickets Table -->
+                <div class="bg-slate-800 rounded-2xl border border-slate-700 overflow-hidden">
+                    <div class="p-4 border-b border-slate-700 flex justify-between items-center">
+                        <h4 class="text-sm font-bold text-white">Relatos Recentes Registrados</h4>
+                        <span class="text-xs text-slate-400">Atualizado em tempo real</span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-900 text-slate-400 uppercase font-semibold">
+                                <tr>
+                                    <th class="p-3">Protocolo</th>
+                                    <th class="p-3">Unidade</th>
+                                    <th class="p-3">Assunto</th>
+                                    <th class="p-3">Tipo</th>
+                                    <th class="p-3">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-700/50" id="dashTableBody">
+                                <tr>
+                                    <td class="p-3 font-mono font-bold text-brand-yellow">#DM-2026-89412</td>
+                                    <td class="p-3 text-slate-300">Formosa Centro</td>
+                                    <td class="p-3 text-slate-300">Operação de Loja</td>
+                                    <td class="p-3 text-slate-400">Anônimo</td>
+                                    <td class="p-3"><span class="bg-amber-500/20 text-amber-400 border border-amber-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold">Em Análise</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-mono font-bold text-brand-yellow">#DM-2026-78105</td>
+                                    <td class="p-3 text-slate-300">Planaltina DF</td>
+                                    <td class="p-3 text-slate-300">Elogios ao Gerente</td>
+                                    <td class="p-3 text-slate-400">Identificado</td>
+                                    <td class="p-3"><span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold">Concluído</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-mono font-bold text-brand-yellow">#DM-2026-65120</td>
+                                    <td class="p-3 text-slate-300">Formosa Formosinha</td>
+                                    <td class="p-3 text-slate-300">Segurança do Trabalho</td>
+                                    <td class="p-3 text-slate-400">Anônimo</td>
+                                    <td class="p-3"><span class="bg-blue-500/20 text-blue-400 border border-blue-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold">Novo</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- SUCCESS PROTOCOL MODAL -->
+    <div id="successModal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-8 text-center space-y-5 shadow-2xl animate-fade-in">
+            <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto">
+                <i class="fa-solid fa-check"></i>
+            </div>
+
+            <h3 class="text-2xl font-extrabold text-slate-900">Relato Enviado com Sucesso!</h3>
+            <p class="text-xs sm:text-sm text-slate-600">Seu relato foi transmitido com segurança para o comitê de Ouvidoria da Rede DrogaMarys (Grupo A).</p>
+
+            <!-- Protocol Box -->
+            <div class="bg-slate-900 text-white p-5 rounded-2xl border border-slate-800 space-y-1">
+                <span class="text-xs text-slate-400 uppercase tracking-wider block">Seu Número de Protocolo</span>
+                <span class="text-2xl font-extrabold font-mono text-brand-yellow tracking-wider" id="newProtocolCode">#DM-2026-00000</span>
+                <p class="text-[10px] text-slate-400 pt-1">Guarde este código para acompanhar o andamento futuro do seu relato.</p>
+            </div>
+
+            <div class="flex gap-3 pt-2">
+                <button onclick="copyProtocolCode()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-3 rounded-xl text-xs transition flex items-center justify-center gap-2">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Copiar Protocolo</span>
+                </button>
+                <button onclick="closeSuccessModal()" class="flex-1 gold-gradient text-white font-bold py-3 rounded-xl text-xs transition">
+                    Concluir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE JAVASCRIPT -->
+    <script>
+        // Database simulation
+        const submittedReports = [
+            {
+                protocol: '#DM-2026-89412',
+                unidade: 'Loja 1 - CANAA COM DE PROD FARM LTDA - Av. Aderup nº 595',
+                categoria: 'Operação da Loja',
+                status: 'Em Análise',
+                date: '02/10/2026',
+                feedback: 'O relato foi recebido pela Ouvidoria do Grupo A e está sob análise do comitê de compliance.'
+            },
+            {
+                protocol: '#DM-2026-78105',
+                unidade: 'Loja 3 - AVIÃO MARYS COMERCIO DE MEDICAMENTOS LTDA - PC Santos Dumont Nº 63',
+                categoria: 'Elogios e Reconhecimentos',
+                status: 'Concluído',
+                date: '28/09/2026',
+                feedback: 'Elogio registrado na ficha do colaborador e transmitido à gerência regional.'
+            }
+        ];
+
+        let attachedFiles = [];
+
+        const attachmentDatabaseName = 'drogamarys-report-attachments';
+
+        function openAttachmentDatabase() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(attachmentDatabaseName, 1);
+                request.onupgradeneeded = () => {
+                    if (!request.result.objectStoreNames.contains('attachments')) {
+                        request.result.createObjectStore('attachments', { keyPath: 'id' });
+                    }
+                };
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        async function saveReportAttachments(protocol) {
+            if (!attachedFiles.length) return [];
+            const database = await openAttachmentDatabase();
+            const transaction = database.transaction('attachments', 'readwrite');
+            const store = transaction.objectStore('attachments');
+            const metadata = attachedFiles.map((file, index) => ({
+                id: `${protocol}-${index}`,
+                protocol,
+                name: file.name,
+                type: file.type,
+                size: file.size
+            }));
+
+            metadata.forEach((attachment, index) => {
+                store.put({ ...attachment, file: attachedFiles[index] });
+            });
+
+            return new Promise((resolve, reject) => {
+                transaction.oncomplete = () => {
+                    database.close();
+                    resolve(metadata);
+                };
+                transaction.onerror = () => {
+                    database.close();
+                    reject(transaction.error);
+                };
+                transaction.onabort = () => {
+                    database.close();
+                    reject(transaction.error || new Error('O armazenamento dos anexos foi cancelado.'));
+                };
+            });
+        }
+
+        function clearAttachmentPreviews() {
+            const previewList = document.getElementById('filePreviewList');
+            previewList.querySelectorAll('[data-preview-url]').forEach(item => URL.revokeObjectURL(item.dataset.previewUrl));
+            previewList.replaceChildren();
+        }
+
+        // Toggle Identity conditional fields
+        function toggleIdentityFields(show) {
+            const fieldsContainer = document.getElementById('identificacaoFields');
+            if (show) {
+                fieldsContainer.classList.remove('hidden');
+            } else {
+                fieldsContainer.classList.add('hidden');
+            }
+        }
+
+        // Auto select category from cards and smooth scroll
+        function selectCategoryAndScroll(categoryName) {
+            // Find and check matching radio button
+            const radios = document.getElementsByName('categoria');
+            for (let radio of radios) {
+                if (radio.value === categoryName || radio.value.includes(categoryName.split(' ')[0])) {
+                    radio.checked = true;
+                    break;
+                }
+            }
+
+            // Scroll to form
+            document.getElementById('relato').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Character Counter
+        function updateCharCount(textarea) {
+            const counter = document.getElementById('charCounter');
+            counter.innerText = `${textarea.value.length} / 2000 caracteres`;
+        }
+
+        // Handle File Upload Simulation
+        function handleFileSelect(event) {
+            const files = Array.from(event.target.files);
+            const previewList = document.getElementById('filePreviewList');
+
+            files.forEach(file => {
+                if (file.size > 10 * 1024 * 1024) {
+                    alert(`O arquivo "${file.name}" excede o limite de 10 MB.`);
+                    return;
+                }
+                attachedFiles.push(file);
+                const fileTag = document.createElement('div');
+                fileTag.className = 'bg-slate-100 text-slate-800 text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-300 flex items-center gap-2';
+                if (file.type.startsWith('image/')) {
+                    const previewUrl = URL.createObjectURL(file);
+                    const image = document.createElement('img');
+                    image.src = previewUrl;
+                    image.alt = `Prévia de ${file.name}`;
+                    image.className = 'h-12 w-12 rounded object-cover';
+                    fileTag.dataset.previewUrl = previewUrl;
+                    fileTag.appendChild(image);
+                } else {
+                    const icon = document.createElement('i');
+                    icon.className = 'fa-solid fa-paperclip text-brand-gold';
+                    fileTag.appendChild(icon);
+                }
+                const fileName = document.createElement('span');
+                fileName.className = 'max-w-[150px] truncate';
+                fileName.textContent = file.name;
+                fileTag.appendChild(fileName);
+
+                const removeButton = document.createElement('button');
+                removeButton.type = 'button';
+                removeButton.className = 'text-slate-400 hover:text-red-500 ml-1';
+                removeButton.setAttribute('aria-label', `Remover ${file.name}`);
+                removeButton.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+                removeButton.addEventListener('click', () => removeFile(file, removeButton));
+                fileTag.appendChild(removeButton);
+                previewList.appendChild(fileTag);
+            });
+            event.target.value = '';
+        }
+
+        function removeFile(file, btn) {
+            attachedFiles = attachedFiles.filter(attachedFile => attachedFile !== file);
+            const previewUrl = btn.parentElement.dataset.previewUrl;
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+            btn.parentElement.remove();
+        }
+
+        // Handle Form Submit
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+
+            const unidade = document.getElementById('unidade').value;
+            const categoria = document.querySelector('input[name="categoria"]:checked')?.value || 'Geral';
+            const identificacaoType = document.querySelector('input[name="identificacao"]:checked').value;
+            
+            // Generate Random Protocol Number
+            const randomNum = Math.floor(10000 + Math.random() * 90000);
+            const protocolCode = `#DM-2026-${randomNum}`;
+
+            let attachmentMetadata;
+            try {
+                attachmentMetadata = await saveReportAttachments(protocolCode);
+            } catch {
+                alert('Não foi possível guardar os anexos neste navegador. Os arquivos continuam selecionados; tente novamente ou envie sem anexos.');
+                return;
+            }
+
+            // Save to internal array
+            const newReport = {
+                protocol: protocolCode,
+                unidade: unidade,
+                categoria: categoria,
+                identificacao: identificacaoType,
+                status: 'Novo',
+                date: new Date().toLocaleDateString('pt-BR'),
+                relato: document.getElementById('relatoTexto').value.trim(),
+                anexos: attachmentMetadata,
+                feedback: 'Relato recebido recentemente. Em fila de triagem pela ouvidoria.',
+                ...(identificacaoType === 'identificado' ? {
+                    nome: document.getElementById('nomeUser').value.trim(),
+                    email: document.getElementById('emailUser').value.trim(),
+                    telefone: document.getElementById('telefoneUser').value.trim(),
+                    cargo: document.getElementById('cargoUser').value.trim()
+                } : {})
+            };
+            submittedReports.unshift(newReport);
+            let storedReports = [];
+            try {
+                const savedReports = JSON.parse(localStorage.getItem('ouvidoriaReports') || '[]');
+                storedReports = Array.isArray(savedReports) ? savedReports : [];
+            } catch {
+                storedReports = [];
+            }
+            const reportsByProtocol = new Map(submittedReports.map(report => [report.protocol, report]));
+            storedReports.forEach(report => reportsByProtocol.set(report.protocol, report));
+            reportsByProtocol.set(newReport.protocol, newReport);
+            localStorage.setItem('ouvidoriaReports', JSON.stringify([
+                newReport,
+                ...Array.from(reportsByProtocol.values()).filter(report => report.protocol !== newReport.protocol)
+            ]));
+
+            // Update Dashboard Table
+            addReportToDashTable(newReport);
+
+            // Show Confirmation Modal
+            document.getElementById('newProtocolCode').innerText = protocolCode;
+            document.getElementById('successModal').classList.remove('hidden');
+
+            // Reset Form
+            document.getElementById('ouvidoriaForm').reset();
+            clearAttachmentPreviews();
+            document.getElementById('charCounter').innerText = '0 / 2000 caracteres';
+            toggleIdentityFields(false);
+            attachedFiles = [];
+        }
+
+        // Add to Dashboard
+        function addReportToDashTable(report) {
+            const tableBody = document.getElementById('dashTableBody');
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td class="p-3 font-mono font-bold text-brand-yellow">${report.protocol}</td>
+                <td class="p-3 text-slate-300">${report.unidade.replace('DrogaMarys - ', '')}</td>
+                <td class="p-3 text-slate-300">${report.categoria}</td>
+                <td class="p-3 text-slate-400">Recente</td>
+                <td class="p-3"><span class="bg-blue-500/20 text-blue-400 border border-blue-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold">Novo</span></td>
+            `;
+            tableBody.insertBefore(row, tableBody.firstChild);
+
+            // Increment totals count
+            const totalEl = document.getElementById('dashTotalCount');
+            totalEl.innerText = parseInt(totalEl.innerText) + 1;
+        }
+
+        // Protocol Status Check
+        function checkProtocolStatus() {
+            const input = document.getElementById('protocolInput').value.trim().toUpperCase();
+            const resultBox = document.getElementById('protocolResult');
+
+            if (!input) {
+                alert('Por favor, insira um número de protocolo válido.');
+                return;
+            }
+
+            let storedReports = [];
+            try {
+                const savedReports = JSON.parse(localStorage.getItem('ouvidoriaReports') || '[]');
+                storedReports = Array.isArray(savedReports) ? savedReports : [];
+            } catch {
+                storedReports = [];
+            }
+            const reportsByProtocol = new Map(submittedReports.map(report => [report.protocol, report]));
+            storedReports.forEach(report => reportsByProtocol.set(report.protocol, report));
+            const found = Array.from(reportsByProtocol.values()).find(r => r.protocol.toUpperCase() === input);
+
+            if (found) {
+                document.getElementById('resProtocolNum').innerText = found.protocol;
+                document.getElementById('resStatusBadge').innerText = found.status;
+                document.getElementById('resDate').innerText = found.date;
+                document.getElementById('resUnidade').innerText = found.unidade;
+                document.getElementById('resFeedback').innerText = found.feedback;
+
+                resultBox.classList.remove('hidden');
+            } else {
+                alert('Protocolo não localizado. Verifique se digitou corretamente (Ex: #DM-2026-89412).');
+                resultBox.classList.add('hidden');
+            }
+        }
+
+        // Copy Protocol Code
+        function copyProtocolCode() {
+            const code = document.getElementById('newProtocolCode').innerText;
+            const tempInput = document.createElement('input');
+            tempInput.value = code;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            alert('Código de protocolo copiado para a área de transferência!');
+        }
+
+        // Modals Toggles
+        function closeSuccessModal() {
+            document.getElementById('successModal').classList.add('hidden');
+        }
+
+        function toggleDashboardModal() {
+            const modal = document.getElementById('dashboardModal');
+            modal.classList.toggle('hidden');
+        }
+
+        // Voice-assisted intake fills the existing report form for review.
+        const voiceOmbudsmanToggle = document.getElementById('voiceOmbudsmanToggle');
+        const voiceOmbudsmanPanel = document.getElementById('voiceOmbudsmanPanel');
+        const assistantCategory = document.getElementById('assistantCategory');
+        const assistantUnit = document.getElementById('assistantUnit');
+        const assistantReport = document.getElementById('assistantReport');
+        const voiceOmbudsmanStatus = document.getElementById('voiceOmbudsmanStatus');
+        const voiceOmbudsmanMic = document.getElementById('voiceOmbudsmanMic');
+        const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let voiceRecognition;
+
+        document.querySelectorAll('input[name="categoria"]').forEach(radio => {
+            const option = document.createElement('option');
+            option.value = radio.value;
+            option.textContent = radio.value;
+            assistantCategory.appendChild(option);
+        });
+
+        document.querySelectorAll('#unidade option').forEach(option => {
+            if (!option.value) return;
+            const assistantOption = document.createElement('option');
+            assistantOption.value = option.value;
+            assistantOption.textContent = option.textContent;
+            assistantUnit.appendChild(assistantOption);
+        });
+
+        function toggleVoiceOmbudsman(open) {
+            voiceOmbudsmanPanel.classList.toggle('hidden', !open);
+            voiceOmbudsmanToggle.setAttribute('aria-expanded', String(open));
+            if (open) assistantCategory.focus();
+            else if (voiceRecognition) voiceRecognition.stop();
+        }
+
+        voiceOmbudsmanToggle.addEventListener('click', () => {
+            toggleVoiceOmbudsman(voiceOmbudsmanPanel.classList.contains('hidden'));
+        });
+        document.getElementById('voiceOmbudsmanClose').addEventListener('click', () => toggleVoiceOmbudsman(false));
+
+        voiceOmbudsmanMic.addEventListener('click', () => {
+            if (!SpeechRecognitionAPI) {
+                voiceOmbudsmanStatus.textContent = 'Seu navegador não oferece reconhecimento de voz. Você pode digitar o relato.';
+                return;
+            }
+
+            if (voiceRecognition) {
+                voiceRecognition.stop();
+                return;
+            }
+
+            voiceRecognition = new SpeechRecognitionAPI();
+            voiceRecognition.lang = 'pt-BR';
+            voiceRecognition.interimResults = false;
+            voiceRecognition.continuous = false;
+            voiceOmbudsmanMic.setAttribute('aria-pressed', 'true');
+            voiceOmbudsmanStatus.textContent = 'Ouvindo... fale agora.';
+
+            voiceRecognition.onresult = event => {
+                const transcript = event.results[0][0].transcript.trim();
+                assistantReport.value = `${assistantReport.value.trim()}${assistantReport.value.trim() ? ' ' : ''}${transcript}`.slice(0, 2000);
+                voiceOmbudsmanStatus.textContent = 'Relato transcrito. Você pode editar antes de continuar.';
+            };
+            voiceRecognition.onerror = event => {
+                voiceOmbudsmanStatus.textContent = event.error === 'not-allowed'
+                    ? 'Acesso ao microfone negado. Libere a permissão ou digite seu relato.'
+                    : 'Não foi possível reconhecer a voz. Tente novamente ou digite seu relato.';
+            };
+            voiceRecognition.onend = () => {
+                voiceRecognition = null;
+                voiceOmbudsmanMic.setAttribute('aria-pressed', 'false');
+            };
+
+            try {
+                voiceRecognition.start();
+            } catch {
+                voiceRecognition = null;
+                voiceOmbudsmanMic.setAttribute('aria-pressed', 'false');
+                voiceOmbudsmanStatus.textContent = 'Não foi possível iniciar o microfone. Tente novamente.';
+            }
+        });
+
+        document.getElementById('voiceOmbudsmanContinue').addEventListener('click', () => {
+            if (!assistantCategory.value || !assistantUnit.value || !assistantReport.value.trim()) {
+                voiceOmbudsmanStatus.textContent = 'Informe o assunto, a unidade e descreva o ocorrido para continuar.';
+                return;
+            }
+
+            document.getElementById('unidade').value = assistantUnit.value;
+            document.querySelector(`input[name="categoria"][value="${CSS.escape(assistantCategory.value)}"]`).checked = true;
+            const anonymous = document.getElementById('assistantAnonymous').checked;
+            document.querySelector(`input[name="identificacao"][value="${anonymous ? 'anonimo' : 'identificado'}"]`).checked = true;
+            toggleIdentityFields(!anonymous);
+
+            const reportField = document.getElementById('relatoTexto');
+            reportField.value = assistantReport.value.trim();
+            updateCharCount(reportField);
+            toggleVoiceOmbudsman(false);
+            document.getElementById('relato').scrollIntoView({ behavior: 'smooth' });
+            reportField.focus({ preventScroll: true });
+        });
+    </script>
+</body>
+</html>
