@@ -6,6 +6,7 @@ require('dotenv').config();
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const http = require('node:http');
+const net = require('node:net');
 const path = require('node:path');
 const { promisify } = require('node:util');
 const { DatabaseSync } = require('node:sqlite');
@@ -22,6 +23,30 @@ const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 const RESET_TTL_MS = 15 * 60 * 1000;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
 const PASSWORD_MIN_LENGTH = 12;
+const TEMPORARY_PASSWORD_MIN_LENGTH = 8;
+const MAX_REPORT_BODY_BYTES = 16 * 1024 * 1024;
+const MAX_ATTACHMENT_COUNT = 5;
+const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+const MAX_ATTACHMENTS_TOTAL_BYTES = 10 * 1024 * 1024;
+const REPORT_STATUSES = ['Novo', 'Em Análise', 'Aguardando Retorno', 'Respondido', 'Concluído', 'Arquivado'];
+const ALLOWED_ATTACHMENT_TYPES = new Set([
+    'image/jpeg',
+    'image/png',
+    'image/gif',
+    'image/webp',
+    'application/pdf',
+    'text/plain',
+    'text/csv',
+    'application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'audio/mpeg',
+    'audio/mp3',
+    'audio/wav',
+    'audio/x-wav',
+    'audio/ogg',
+    'audio/webm',
+    'audio/mp4'
+]);
 
 const MIME_TYPES = {
     '.css': 'text/css; charset=utf-8',
@@ -49,6 +74,12 @@ function normalizeContact(value, channel) {
 
 function isValidPassword(password) {
     return typeof password === 'string' && password.length >= PASSWORD_MIN_LENGTH && password.length <= 256;
+}
+
+function isValidTemporaryPassword(password) {
+    return typeof password === 'string'
+        && password.length >= TEMPORARY_PASSWORD_MIN_LENGTH
+        && password.length <= 256;
 }
 
 async function hashPassword(password) {
@@ -84,7 +115,8 @@ function createDatabase(databasePath = DATABASE_PATH) {
             phone TEXT UNIQUE,
             password_hash TEXT NOT NULL,
             created_at INTEGER NOT NULL,
-            role TEXT NOT NULL DEFAULT 'manager' CHECK (role IN ('admin', 'manager'))
+            role TEXT NOT NULL DEFAULT 'manager' CHECK (role IN ('admin', 'manager')),
+            must_change_password INTEGER NOT NULL DEFAULT 0
         );
         CREATE TABLE IF NOT EXISTS sessions (
             token_hash TEXT PRIMARY KEY,
@@ -103,13 +135,41 @@ function createDatabase(databasePath = DATABASE_PATH) {
             count INTEGER NOT NULL,
             reset_at INTEGER NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS reports (
+            protocol TEXT PRIMARY KEY,
+            unidade TEXT NOT NULL,
+            categoria TEXT NOT NULL,
+            identificacao TEXT NOT NULL CHECK (identificacao IN ('anonimo', 'identificado')),
+            status TEXT NOT NULL DEFAULT 'Novo',
+            relato TEXT NOT NULL,
+            nome TEXT,
+            email TEXT,
+            telefone TEXT,
+            cargo TEXT,
+            feedback TEXT NOT NULL,
+            created_at INTEGER NOT NULL,
+            updated_at INTEGER NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS report_attachments (
+            id INTEGER PRIMARY KEY,
+            report_protocol TEXT NOT NULL REFERENCES reports(protocol) ON DELETE CASCADE,
+            name TEXT NOT NULL,
+            mime_type TEXT NOT NULL,
+            size INTEGER NOT NULL,
+            data BLOB NOT NULL
+        );
         CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at);
         CREATE INDEX IF NOT EXISTS resets_expiry ON password_resets(expires_at);
+        CREATE INDEX IF NOT EXISTS reports_created ON reports(created_at DESC);
+        CREATE INDEX IF NOT EXISTS report_attachments_protocol ON report_attachments(report_protocol);
     `);
 
     const managerColumns = db.prepare('PRAGMA table_info(managers)').all();
     if (!managerColumns.some(column => column.name === 'role')) {
         db.exec("ALTER TABLE managers ADD COLUMN role TEXT NOT NULL DEFAULT 'manager' CHECK (role IN ('admin', 'manager'))");
+    }
+    if (!managerColumns.some(column => column.name === 'must_change_password')) {
+        db.exec('ALTER TABLE managers ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 0');
     }
     return db;
 }
@@ -163,6 +223,10 @@ function parseCookies(header = '') {
 }
 
 function requestIp(req) {
+    if (process.env.TRUST_CLOUDFLARE_IP_HEADER === 'true') {
+        const cloudflareIp = String(req.headers['cf-connecting-ip'] || '').trim();
+        if (net.isIP(cloudflareIp)) return cloudflareIp;
+    }
     return req.socket.remoteAddress || 'unknown';
 }
 
@@ -195,29 +259,38 @@ function sendJson(res, status, body, headers = {}) {
     res.end(JSON.stringify(body));
 }
 
-function readJson(req) {
+function readJson(req, maxBytes = 16 * 1024) {
     return new Promise((resolve, reject) => {
         if (!String(req.headers['content-type'] || '').toLowerCase().startsWith('application/json')) {
             reject(Object.assign(new Error('O conteúdo da solicitação precisa ser JSON.'), { status: 415 }));
             return;
         }
 
-        let body = '';
+        const chunks = [];
+        let bodyBytes = 0;
+        let tooLarge = false;
         req.on('data', chunk => {
-            body += chunk;
-            if (Buffer.byteLength(body) > 16 * 1024) {
+            if (tooLarge) return;
+            bodyBytes += chunk.length;
+            if (bodyBytes > maxBytes) {
+                tooLarge = true;
                 reject(Object.assign(new Error('A solicitação excede o tamanho permitido.'), { status: 413 }));
-                req.destroy();
+                req.resume();
+                return;
             }
+            chunks.push(chunk);
         });
         req.on('end', () => {
+            if (tooLarge) return;
             try {
-                resolve(JSON.parse(body || '{}'));
+                resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'));
             } catch {
                 reject(Object.assign(new Error('O conteúdo JSON é inválido.'), { status: 400 }));
             }
         });
-        req.on('error', reject);
+        req.on('error', error => {
+            if (!tooLarge) reject(error);
+        });
     });
 }
 
@@ -296,7 +369,8 @@ function managerForSession(db, req) {
     if (!cookie) return null;
     const tokenHash = digestToken(cookie);
     const session = db.prepare(`
-        SELECT managers.id, managers.username, managers.email, managers.phone, managers.role, sessions.expires_at
+        SELECT managers.id, managers.username, managers.email, managers.phone, managers.role,
+            managers.must_change_password, managers.password_hash, sessions.expires_at
         FROM sessions JOIN managers ON managers.id = sessions.manager_id
         WHERE sessions.token_hash = ?
     `).get(tokenHash);
@@ -308,6 +382,80 @@ function managerForSession(db, req) {
     return session;
 }
 
+function reportAttachments(db, protocol) {
+    return db.prepare(`
+        SELECT id, name, mime_type AS type, size
+        FROM report_attachments
+        WHERE report_protocol = ?
+        ORDER BY id
+    `).all(protocol).map(attachment => ({ ...attachment, id: Number(attachment.id) }));
+}
+
+function reportResponse(db, report) {
+    return {
+        protocol: report.protocol,
+        unidade: report.unidade,
+        categoria: report.categoria,
+        identificacao: report.identificacao,
+        status: report.status,
+        date: new Date(report.created_at).toLocaleDateString('pt-BR'),
+        relato: report.relato,
+        nome: report.nome,
+        email: report.email,
+        telefone: report.telefone,
+        cargo: report.cargo,
+        feedback: report.feedback,
+        updatedAt: new Date(report.updated_at).toISOString(),
+        anexos: reportAttachments(db, report.protocol)
+    };
+}
+
+function parseReportAttachments(value) {
+    if (value === undefined) return [];
+    if (!Array.isArray(value) || value.length > MAX_ATTACHMENT_COUNT) {
+        throw Object.assign(new Error(`Anexe no máximo ${MAX_ATTACHMENT_COUNT} arquivos.`), { status: 400 });
+    }
+
+    let totalSize = 0;
+    return value.map(attachment => {
+        const name = String(attachment && attachment.name || '')
+            .replace(/\\/g, '/')
+            .split('/')
+            .pop()
+            .replace(/[\u0000-\u001f\u007f]/g, '_')
+            .trim()
+            .slice(0, 255);
+        const type = String(attachment && attachment.type || '').toLowerCase();
+        const size = Number(attachment && attachment.size);
+        const base64 = String(attachment && attachment.contentBase64 || '');
+        if (!name || !ALLOWED_ATTACHMENT_TYPES.has(type)) {
+            throw Object.assign(new Error('Um dos anexos tem nome ou tipo de arquivo inválido.'), { status: 400 });
+        }
+        if (!Number.isSafeInteger(size) || size <= 0 || size > MAX_ATTACHMENT_BYTES) {
+            throw Object.assign(new Error('Cada anexo deve ter no máximo 10 MB.'), { status: 400 });
+        }
+        const data = Buffer.from(base64, 'base64');
+        if (!base64 || data.length !== size || data.toString('base64') !== base64) {
+            throw Object.assign(new Error('Um dos anexos está inválido.'), { status: 400 });
+        }
+        totalSize += data.length;
+        if (totalSize > MAX_ATTACHMENTS_TOTAL_BYTES) {
+            throw Object.assign(new Error('O tamanho total dos anexos não pode ultrapassar 10 MB.'), { status: 400 });
+        }
+        return { name, type, size, data };
+    });
+}
+
+function publicReportStatus(report) {
+    return {
+        protocol: report.protocol,
+        unidade: report.unidade,
+        status: report.status,
+        date: new Date(report.created_at).toLocaleDateString('pt-BR'),
+        feedback: report.feedback
+    };
+}
+
 async function handleApi(req, res, db, { transportFactory = resetTransport } = {}) {
     const requestUrl = new URL(req.url, appOrigin());
     const route = `${req.method} ${requestUrl.pathname}`;
@@ -316,7 +464,11 @@ async function handleApi(req, res, db, { transportFactory = resetTransport } = {
     if (route === 'GET /api/auth/session') {
         const manager = managerForSession(db, req);
         if (!manager) return sendJson(res, 401, { error: 'Sessão encerrada. Entre novamente.' });
-        return sendJson(res, 200, { username: manager.username, role: manager.role });
+        return sendJson(res, 200, {
+            username: manager.username,
+            role: manager.role,
+            mustChangePassword: Boolean(manager.must_change_password)
+        });
     }
 
     if (route === 'GET /api/admin/managers') {
@@ -332,12 +484,174 @@ async function handleApi(req, res, db, { transportFactory = resetTransport } = {
         return sendJson(res, 200, { managers });
     }
 
-    if (req.method !== 'POST' || (!requestUrl.pathname.startsWith('/api/auth/') && requestUrl.pathname !== '/api/admin/managers')) {
+    if (route === 'GET /api/admin/reports') {
+        const manager = managerForSession(db, req);
+        if (!manager) return sendJson(res, 401, { error: 'Sessão encerrada. Entre novamente.' });
+        if (manager.must_change_password) return sendJson(res, 403, { error: 'Altere sua senha antes de continuar.' });
+
+        const reports = db.prepare('SELECT * FROM reports ORDER BY created_at DESC').all()
+            .map(report => reportResponse(db, report));
+        return sendJson(res, 200, { reports });
+    }
+
+    const publicStatusMatch = req.method === 'GET'
+        ? requestUrl.pathname.match(/^\/api\/reports\/([^/]+)$/)
+        : null;
+    if (publicStatusMatch) {
+        if (isRateLimited(db, ip, 'report-status', 30)) {
+            return sendJson(res, 429, { error: 'Muitas consultas. Aguarde 15 minutos.' });
+        }
+        let protocol;
+        try {
+            protocol = decodeURIComponent(publicStatusMatch[1]).toUpperCase();
+        } catch {
+            return sendJson(res, 400, { error: 'Número de protocolo inválido.' });
+        }
+        if (!/^#DM-\d{4}-[A-F0-9]{12}$/.test(protocol)) {
+            return sendJson(res, 400, { error: 'Número de protocolo inválido.' });
+        }
+        const report = db.prepare('SELECT protocol, unidade, status, feedback, created_at FROM reports WHERE protocol = ?').get(protocol);
+        if (!report) return sendJson(res, 404, { error: 'Protocolo não localizado.' });
+        return sendJson(res, 200, publicReportStatus(report));
+    }
+
+    const attachmentMatch = req.method === 'GET'
+        ? requestUrl.pathname.match(/^\/api\/admin\/reports\/([^/]+)\/attachments\/(\d+)$/)
+        : null;
+    if (attachmentMatch) {
+        const manager = managerForSession(db, req);
+        if (!manager) return sendJson(res, 401, { error: 'Sessão encerrada. Entre novamente.' });
+        if (manager.must_change_password) return sendJson(res, 403, { error: 'Altere sua senha antes de continuar.' });
+
+        let protocol;
+        try {
+            protocol = decodeURIComponent(attachmentMatch[1]).toUpperCase();
+        } catch {
+            return sendJson(res, 400, { error: 'Anexo não encontrado.' });
+        }
+        const attachment = db.prepare(`
+            SELECT name, mime_type, data
+            FROM report_attachments
+            WHERE report_protocol = ? AND id = ?
+        `).get(protocol, Number(attachmentMatch[2]));
+        if (!attachment) return sendJson(res, 404, { error: 'Anexo não encontrado.' });
+        const fallbackName = attachment.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 255) || 'anexo';
+        res.writeHead(200, {
+            'Cache-Control': 'no-store',
+            'Content-Type': attachment.mime_type,
+            'Content-Disposition': `attachment; filename="${fallbackName}"; filename*=UTF-8''${encodeURIComponent(attachment.name)}`,
+            'X-Content-Type-Options': 'nosniff'
+        });
+        return res.end(attachment.data);
+    }
+
+    const reportUpdateMatch = req.method === 'PUT'
+        ? requestUrl.pathname.match(/^\/api\/admin\/reports\/([^/]+)$/)
+        : null;
+    const isReportSubmission = route === 'POST /api/reports';
+    if (isReportSubmission && isRateLimited(db, ip, 'report-submit', 5)) {
+        return sendJson(res, 429, { error: 'Muitos relatos enviados. Aguarde 15 minutos e tente novamente.' });
+    }
+
+    if ((req.method !== 'POST' && !reportUpdateMatch)
+        || (!requestUrl.pathname.startsWith('/api/auth/')
+            && requestUrl.pathname !== '/api/admin/managers'
+            && !isReportSubmission
+            && !reportUpdateMatch)) {
         return sendJson(res, 404, { error: 'Rota não encontrada.' });
     }
 
     verifyRequestOrigin(req);
-    const body = await readJson(req);
+    const body = await readJson(req, isReportSubmission ? MAX_REPORT_BODY_BYTES : undefined);
+
+    if (isReportSubmission) {
+        const unidade = String(body.unidade || '').trim();
+        const categoria = String(body.categoria || '').trim();
+        const identificacao = body.identificacao;
+        const relato = String(body.relato || '').trim();
+        if (!unidade || unidade.length > 200 || !categoria || categoria.length > 100) {
+            return sendJson(res, 400, { error: 'Informe uma unidade e um assunto válidos.' });
+        }
+        if (identificacao !== 'anonimo' && identificacao !== 'identificado') {
+            return sendJson(res, 400, { error: 'Escolha se deseja se identificar no relato.' });
+        }
+        if (!relato || relato.length > 2000) {
+            return sendJson(res, 400, { error: 'O relato é obrigatório e deve ter até 2.000 caracteres.' });
+        }
+
+        const nome = identificacao === 'identificado' ? String(body.nome || '').trim() : '';
+        const email = identificacao === 'identificado' ? normalizeEmail(body.email) : '';
+        const telefone = identificacao === 'identificado' ? String(body.telefone || '').trim() : '';
+        const cargo = identificacao === 'identificado' ? String(body.cargo || '').trim() : '';
+        if (nome.length > 150 || email.length > 254 || telefone.length > 40 || cargo.length > 120) {
+            return sendJson(res, 400, { error: 'Os dados de identificação excedem o tamanho permitido.' });
+        }
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return sendJson(res, 400, { error: 'Informe um endereço de e-mail válido.' });
+        }
+
+        const attachments = parseReportAttachments(body.attachments);
+        const now = Date.now();
+        const protocol = `#DM-${new Date(now).getFullYear()}-${crypto.randomBytes(6).toString('hex').toUpperCase()}`;
+        db.exec('BEGIN');
+        try {
+            db.prepare(`
+                INSERT INTO reports (
+                    protocol, unidade, categoria, identificacao, status, relato,
+                    nome, email, telefone, cargo, feedback, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, 'Novo', ?, ?, ?, ?, ?, ?, ?, ?)
+            `).run(
+                protocol,
+                unidade,
+                categoria,
+                identificacao,
+                relato,
+                nome || null,
+                email || null,
+                telefone || null,
+                cargo || null,
+                'Relato recebido recentemente. Em fila de triagem pela ouvidoria.',
+                now,
+                now
+            );
+            const insertAttachment = db.prepare(`
+                INSERT INTO report_attachments (report_protocol, name, mime_type, size, data)
+                VALUES (?, ?, ?, ?, ?)
+            `);
+            attachments.forEach(attachment => {
+                insertAttachment.run(protocol, attachment.name, attachment.type, attachment.size, attachment.data);
+            });
+            db.exec('COMMIT');
+        } catch (error) {
+            db.exec('ROLLBACK');
+            throw error;
+        }
+        return sendJson(res, 201, { protocol, message: 'Relato enviado com sucesso.' });
+    }
+
+    if (reportUpdateMatch) {
+        const manager = managerForSession(db, req);
+        if (!manager) return sendJson(res, 401, { error: 'Sessão encerrada. Entre novamente.' });
+        if (manager.must_change_password) return sendJson(res, 403, { error: 'Altere sua senha antes de continuar.' });
+
+        let protocol;
+        try {
+            protocol = decodeURIComponent(reportUpdateMatch[1]).toUpperCase();
+        } catch {
+            return sendJson(res, 400, { error: 'Protocolo inválido.' });
+        }
+        const status = String(body.status || '');
+        const feedback = String(body.feedback || '').trim();
+        if (!REPORT_STATUSES.includes(status) || feedback.length > 2000) {
+            return sendJson(res, 400, { error: 'Informe um status válido e uma atualização de até 2.000 caracteres.' });
+        }
+        const updated = db.prepare(`
+            UPDATE reports SET status = ?, feedback = ?, updated_at = ?
+            WHERE protocol = ?
+        `).run(status, feedback || `Status atualizado para: ${status}.`, Date.now(), protocol);
+        if (!updated.changes) return sendJson(res, 404, { error: 'Relato não encontrado.' });
+        return sendJson(res, 200, { message: 'Atualização salva.' });
+    }
 
     if (route === 'POST /api/auth/login') {
         if (isRateLimited(db, ip, 'login', 10)) return sendJson(res, 429, { error: 'Muitas tentativas. Aguarde 15 minutos.' });
@@ -348,7 +662,7 @@ async function handleApi(req, res, db, { transportFactory = resetTransport } = {
         const email = normalizeEmail(identity);
         const phone = normalizePhone(identity);
         const manager = db.prepare(`
-            SELECT id, username, password_hash, role FROM managers
+            SELECT id, username, password_hash, role, must_change_password FROM managers
             WHERE username = ? COLLATE NOCASE OR email = ? COLLATE NOCASE OR phone = ?
             LIMIT 1
         `).get(identity, email, phone);
@@ -360,7 +674,11 @@ async function handleApi(req, res, db, { transportFactory = resetTransport } = {
         db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(Date.now());
         db.prepare('INSERT INTO sessions (token_hash, manager_id, expires_at) VALUES (?, ?, ?)').run(digestToken(token), manager.id, expiresAt);
         const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
-        return sendJson(res, 200, { username: manager.username, role: manager.role }, {
+        return sendJson(res, 200, {
+            username: manager.username,
+            role: manager.role,
+            mustChangePassword: Boolean(manager.must_change_password)
+        }, {
             'Set-Cookie': `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}${secure}`
         });
     }
@@ -376,11 +694,15 @@ async function handleApi(req, res, db, { transportFactory = resetTransport } = {
         const username = String(body.username || '').trim();
         const channel = body.channel === 'sms' ? 'sms' : body.channel === 'email' ? 'email' : '';
         const contact = normalizeContact(body.contact, channel);
+        const temporaryPassword = String(body.temporaryPassword || '');
         if (!username || username.length > 64 || /[\u0000-\u001f\u007f]/.test(username)) {
             return sendJson(res, 400, { error: 'Informe um nome de usuário válido (até 64 caracteres).' });
         }
         if (!channel || !contact || contact.length > 254) {
-            return sendJson(res, 400, { error: 'Informe um e-mail ou celular válido para enviar o link de ativação.' });
+            return sendJson(res, 400, { error: 'Informe um e-mail ou celular válido para o cadastro.' });
+        }
+        if (!isValidTemporaryPassword(temporaryPassword)) {
+            return sendJson(res, 400, { error: `A senha temporária precisa ter pelo menos ${TEMPORARY_PASSWORD_MIN_LENGTH} caracteres.` });
         }
         if (channel === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) {
             return sendJson(res, 400, { error: 'Informe um endereço de e-mail válido.' });
@@ -395,20 +717,11 @@ async function handleApi(req, res, db, { transportFactory = resetTransport } = {
         `).get(username, channel === 'email' ? contact : null, channel === 'sms' ? contact : null);
         if (duplicate) return sendJson(res, 409, { error: 'Esse usuário ou contato já está cadastrado.' });
 
-        const transport = transportFactory(channel);
-        if (!transport) {
-            return sendJson(res, 503, { error: `O envio por ${channel === 'email' ? 'e-mail' : 'SMS'} ainda não está configurado no servidor.` });
-        }
-        if (!process.env.APP_BASE_URL && process.env.NODE_ENV === 'production') {
-            return sendJson(res, 503, { error: 'O endereço seguro do painel não está configurado no servidor.' });
-        }
-
-        const passwordHash = await hashPassword(crypto.randomBytes(48).toString('base64url'));
-        let newManager;
+        const passwordHash = await hashPassword(temporaryPassword);
         try {
-            newManager = db.prepare(`
-                INSERT INTO managers (username, email, phone, password_hash, created_at, role)
-                VALUES (?, ?, ?, ?, ?, 'manager')
+            db.prepare(`
+                INSERT INTO managers (username, email, phone, password_hash, created_at, role, must_change_password)
+                VALUES (?, ?, ?, ?, ?, 'manager', 1)
             `).run(username, channel === 'email' ? contact : null, channel === 'sms' ? contact : null, passwordHash, Date.now());
         } catch (error) {
             if (error.errcode === 2067 || error.code === 'SQLITE_CONSTRAINT_UNIQUE'
@@ -417,23 +730,51 @@ async function handleApi(req, res, db, { transportFactory = resetTransport } = {
             }
             throw error;
         }
+        return sendJson(res, 201, {
+            message: 'Conta criada. Entregue a senha temporária ao gestor; ele deverá criar uma nova senha no primeiro acesso.'
+        });
+    }
 
-        const managerId = Number(newManager.lastInsertRowid);
-        const token = crypto.randomBytes(32).toString('base64url');
-        const tokenHash = digestToken(token);
-        db.prepare('INSERT INTO password_resets (token_hash, manager_id, channel, expires_at) VALUES (?, ?, ?, ?)')
-            .run(tokenHash, managerId, channel, Date.now() + RESET_TTL_MS);
-        const baseUrl = process.env.APP_BASE_URL || `http://localhost:${PORT}`;
-        const link = new URL('/painel-gestao.html', baseUrl);
-        link.searchParams.set('token', token);
-        try {
-            await transport.send(contact, link.toString());
-        } catch (error) {
-            db.prepare('DELETE FROM managers WHERE id = ?').run(managerId);
-            console.error(`Falha no envio de ativação de conta (${channel}): ${error.message}`);
-            return sendJson(res, 502, { error: 'Não foi possível enviar o link de ativação. Verifique a configuração do serviço e tente novamente.' });
+    if (route === 'POST /api/auth/change-password') {
+        if (isRateLimited(db, ip, 'change-password', 10)) {
+            return sendJson(res, 429, { error: 'Muitas tentativas. Aguarde 15 minutos.' });
         }
-        return sendJson(res, 201, { message: 'Conta criada. O link para definir a senha foi enviado ao contato informado.' });
+        const manager = managerForSession(db, req);
+        if (!manager) return sendJson(res, 401, { error: 'Sessão encerrada. Entre novamente.' });
+        if (!manager.must_change_password) {
+            return sendJson(res, 409, { error: 'Não há troca obrigatória de senha pendente.' });
+        }
+
+        const currentPassword = String(body.currentPassword || '');
+        const password = String(body.password || '');
+        if (!await verifyPassword(currentPassword, manager.password_hash)) {
+            return sendJson(res, 401, { error: 'Senha temporária incorreta.' });
+        }
+        if (!isValidPassword(password)) {
+            return sendJson(res, 400, { error: `A nova senha precisa ter pelo menos ${PASSWORD_MIN_LENGTH} caracteres.` });
+        }
+
+        const passwordHash = await hashPassword(password);
+        const cookie = parseCookies(req.headers.cookie)[SESSION_COOKIE];
+        const tokenHash = digestToken(cookie);
+        db.exec('BEGIN');
+        try {
+            const updated = db.prepare(`
+                UPDATE managers SET password_hash = ?, must_change_password = 0
+                WHERE id = ? AND must_change_password = 1 AND password_hash = ?
+            `).run(passwordHash, manager.id, manager.password_hash);
+            if (!updated.changes) {
+                db.exec('ROLLBACK');
+                return sendJson(res, 409, { error: 'A senha temporária já foi alterada. Entre novamente.' });
+            }
+            db.prepare('DELETE FROM password_resets WHERE manager_id = ?').run(manager.id);
+            db.prepare('DELETE FROM sessions WHERE manager_id = ? AND token_hash != ?').run(manager.id, tokenHash);
+            db.exec('COMMIT');
+        } catch (error) {
+            db.exec('ROLLBACK');
+            throw error;
+        }
+        return sendJson(res, 200, { message: 'Senha atualizada.' });
     }
 
     if (route === 'POST /api/auth/logout') {
@@ -586,9 +927,11 @@ module.exports = {
     hashPassword,
     initializeManager,
     isValidPassword,
+    isValidTemporaryPassword,
     normalizeContact,
     normalizeEmail,
     normalizePhone,
+    requestIp,
     startServer,
     verifyPassword
 };

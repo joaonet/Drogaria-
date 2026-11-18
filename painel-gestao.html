@@ -97,6 +97,24 @@
                 <button type="submit" class="w-full rounded-md bg-brand-navy px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-slate">Redefinir senha</button>
             </form>
 
+            <form id="passwordChangeForm" class="hidden space-y-4" novalidate>
+                <h2 class="text-lg font-extrabold text-brand-navy">Troque sua senha temporária</h2>
+                <p class="text-sm text-slate-600">Por segurança, escolha uma senha pessoal com pelo menos 12 caracteres para continuar.</p>
+                <label class="block text-sm font-bold text-slate-800" for="temporaryPassword">
+                    Senha temporária
+                    <input id="temporaryPassword" name="currentPassword" type="password" autocomplete="current-password" required class="mt-1.5 block w-full rounded-md border border-slate-300 px-3 py-2.5 font-normal focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20">
+                </label>
+                <label class="block text-sm font-bold text-slate-800" for="firstNewPassword">
+                    Nova senha
+                    <input id="firstNewPassword" name="password" type="password" autocomplete="new-password" minlength="12" required class="mt-1.5 block w-full rounded-md border border-slate-300 px-3 py-2.5 font-normal focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20">
+                </label>
+                <label class="block text-sm font-bold text-slate-800" for="confirmFirstNewPassword">
+                    Confirme a nova senha
+                    <input id="confirmFirstNewPassword" name="confirmation" type="password" autocomplete="new-password" minlength="12" required class="mt-1.5 block w-full rounded-md border border-slate-300 px-3 py-2.5 font-normal focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20">
+                </label>
+                <button type="submit" class="w-full rounded-md bg-brand-navy px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-slate">Salvar nova senha</button>
+            </form>
+
             <p id="authMessage" class="mt-4 hidden rounded-md p-3 text-sm" role="status" aria-live="polite"></p>
         </div>
     </section>
@@ -129,7 +147,7 @@
             <div>
                 <p class="text-sm font-bold text-brand-red">USAC / INTERNO</p>
                 <h2 class="mt-1 text-2xl font-black text-brand-navy">Visão geral da Ouvidoria</h2>
-                <p class="mt-1 text-sm text-slate-600">Indicadores demonstrativos e relatos recentes.</p>
+                <p class="mt-1 text-sm text-slate-600">Relatos enviados e armazenados no servidor local.</p>
             </div>
             <span class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
                 <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
@@ -139,21 +157,21 @@
 
         <aside class="flex items-start gap-3 rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950" role="status">
             <i class="fa-solid fa-triangle-exclamation mt-0.5 text-amber-700" aria-hidden="true"></i>
-            <p><strong>Armazenamento local:</strong> relatos e respostas ficam somente neste navegador. Não há cópia no servidor nem sincronização com outros dispositivos.</p>
+            <p><strong>Banco local do servidor:</strong> relatos e atualizações são compartilhados entre os dispositivos conectados a este servidor.</p>
         </aside>
 
         <section id="managerAdministration" class="hidden rounded-lg border border-slate-200 bg-white p-5 shadow-sm" aria-labelledby="managerAdministrationTitle">
             <div class="mb-4">
                 <h2 id="managerAdministrationTitle" class="text-lg font-extrabold text-brand-navy">Acesso de gestores</h2>
-                <p class="mt-1 text-sm text-slate-600">Somente administradores podem criar contas. O novo gestor receberá um link para definir a própria senha.</p>
+                <p class="mt-1 text-sm text-slate-600">Somente administradores podem criar contas. A senha temporária pode ser Mudar@123; entregue-a diretamente ao gestor e peça que ele a altere no primeiro acesso. Reutilizar a mesma senha é menos seguro.</p>
             </div>
-            <form id="managerCreateForm" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <form id="managerCreateForm" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                 <label class="text-sm font-bold text-slate-700" for="newManagerUsername">
                     Usuário
                     <input id="newManagerUsername" name="username" required maxlength="64" autocomplete="off" class="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2.5 font-normal focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20">
                 </label>
                 <label class="text-sm font-bold text-slate-700" for="newManagerChannel">
-                    Enviar link por
+                    Tipo de contato
                     <select id="newManagerChannel" name="channel" class="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 font-normal focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20">
                         <option value="email">E-mail</option>
                         <option value="sms">SMS</option>
@@ -162,6 +180,10 @@
                 <label class="text-sm font-bold text-slate-700" for="newManagerContact">
                     Contato do gestor
                     <input id="newManagerContact" name="contact" type="email" required autocomplete="email" placeholder="gestor@empresa.com.br" class="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2.5 font-normal focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20">
+                </label>
+                <label class="text-sm font-bold text-slate-700" for="newManagerTemporaryPassword">
+                    Senha temporária (mínimo 8 caracteres)
+                    <input id="newManagerTemporaryPassword" name="temporaryPassword" type="password" required minlength="8" autocomplete="new-password" class="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2.5 font-normal focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20">
                 </label>
                 <div class="flex items-end">
                     <button type="submit" class="w-full rounded-md bg-brand-navy px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-slate">
@@ -220,39 +242,17 @@
             <article class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
                 <div class="mb-5 flex items-center justify-between gap-3">
                     <h3 class="font-extrabold text-brand-navy">Relatos por Categoria</h3>
-                    <span class="text-xs text-slate-500">Mês atual</span>
+                    <span class="text-xs text-slate-500">Todos os registros</span>
                 </div>
-                <div class="space-y-4 text-sm">
-                    <div>
-                        <div class="mb-1 flex justify-between"><span>Denúncia de Irregularidade</span><strong>35%</strong></div>
-                        <div class="h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-brand-red" style="width: 35%"></div></div>
-                    </div>
-                    <div>
-                        <div class="mb-1 flex justify-between"><span>Assédio Moral / Sexual</span><strong>25%</strong></div>
-                        <div class="h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-brand-navy" style="width: 25%"></div></div>
-                    </div>
-                    <div>
-                        <div class="mb-1 flex justify-between"><span>Operação da Loja</span><strong>20%</strong></div>
-                        <div class="h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-sky-600" style="width: 20%"></div></div>
-                    </div>
-                    <div>
-                        <div class="mb-1 flex justify-between"><span>Elogios e Sugestões</span><strong>15%</strong></div>
-                        <div class="h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-emerald-600" style="width: 15%"></div></div>
-                    </div>
-                    <div>
-                        <div class="mb-1 flex justify-between"><span>Outros Assuntos</span><strong>5%</strong></div>
-                        <div class="h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-slate-400" style="width: 5%"></div></div>
-                    </div>
+                <div id="reportCategoryStats" class="space-y-4 text-sm">
+                    <p class="text-sm text-slate-500">Nenhum relato recebido.</p>
                 </div>
             </article>
 
             <article class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
                 <h3 class="mb-4 font-extrabold text-brand-navy">Volume por Unidade</h3>
-                <div class="space-y-2 text-sm">
-                    <div class="flex items-center justify-between gap-3 rounded-md bg-slate-50 px-3 py-3"><span>Loja 1 - CANAA COM DE PROD FARM LTDA</span><strong class="text-brand-navy">4 relatos</strong></div>
-                    <div class="flex items-center justify-between gap-3 rounded-md bg-slate-50 px-3 py-3"><span>Loja 3 - AVIÃO MARYS COMERCIO DE MEDICAMENTOS LTDA</span><strong class="text-brand-navy">3 relatos</strong></div>
-                    <div class="flex items-center justify-between gap-3 rounded-md bg-slate-50 px-3 py-3"><span>Loja 5 - DROGAMARTINS COM DE PROD FARM LTDA</span><strong class="text-brand-navy">3 relatos</strong></div>
-                    <div class="flex items-center justify-between gap-3 rounded-md bg-slate-50 px-3 py-3"><span>Central / demais unidades</span><strong class="text-brand-navy">2 relatos</strong></div>
+                <div id="reportUnitStats" class="space-y-2 text-sm">
+                    <p class="text-sm text-slate-500">Nenhum relato recebido.</p>
                 </div>
             </article>
         </section>
@@ -282,8 +282,9 @@
                     <tbody id="dashTableBody" class="divide-y divide-slate-100"></tbody>
                 </table>
             </div>
+            <p id="reportLoadMessage" class="hidden px-5 py-3 text-sm text-red-700" role="status" aria-live="polite"></p>
         </section>
-        <p class="text-center text-xs text-slate-500">Ouvidoria DrogaMarys • Dados mantidos neste navegador</p>
+        <p class="text-center text-xs text-slate-500">Ouvidoria DrogaMarys • Dados armazenados no servidor local</p>
     </main>
 
     <dialog id="reportDialog" class="m-auto max-h-[90vh] w-[min(680px,calc(100%-2rem))] rounded-lg border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/60">
@@ -413,7 +414,8 @@
                     body: JSON.stringify({
                         username: document.getElementById('newManagerUsername').value,
                         channel: document.getElementById('newManagerChannel').value,
-                        contact: document.getElementById('newManagerContact').value
+                        contact: document.getElementById('newManagerContact').value,
+                        temporaryPassword: document.getElementById('newManagerTemporaryPassword').value
                     })
                 });
                 const result = await response.json();
@@ -431,14 +433,9 @@
             }
         });
 
-        const demoReports = [
-            { protocol: '#DM-2026-89412', unidade: 'Loja 1 - CANAA COM DE PROD FARM LTDA - Av. Aderup nº 595', categoria: 'Operação de Loja', identificacao: 'Anônimo', status: 'Em Análise', date: '02/10/2026', relato: 'Registro demonstrativo sem descrição de relato.', feedback: 'O relato foi recebido e está sob análise da Ouvidoria.' },
-            { protocol: '#DM-2026-78105', unidade: 'Loja 3 - AVIÃO MARYS COMERCIO DE MEDICAMENTOS LTDA - PC Santos Dumont Nº 63', categoria: 'Elogios e Reconhecimentos', identificacao: 'Identificado', status: 'Concluído', date: '28/09/2026', relato: 'Registro demonstrativo sem descrição de relato.', feedback: 'Elogio registrado e encaminhado à gerência regional.' },
-            { protocol: '#DM-2026-65120', unidade: 'Loja 5 - DROGAMARTINS COM DE PROD FARM LTDA - Av. Alameda Contorno nº 2452 Q57 LT14', categoria: 'Segurança do Trabalho', identificacao: 'Anônimo', status: 'Novo', date: '25/09/2026', relato: 'Registro demonstrativo sem descrição de relato.', feedback: 'Relato recebido. Aguardando análise.' }
-        ];
-
         let selectedProtocol = '';
         let attachmentObjectUrls = [];
+        let cachedReports = [];
 
         function clearAttachmentObjectUrls() {
             attachmentObjectUrls.forEach(url => URL.revokeObjectURL(url));
@@ -454,22 +451,13 @@
             if (!expectedAttachments.length) return;
 
             try {
-                const database = await new Promise((resolve, reject) => {
-                    const request = indexedDB.open('drogamarys-report-attachments', 1);
-                    request.onsuccess = () => resolve(request.result);
-                    request.onerror = () => reject(request.error);
-                });
-                const request = database.transaction('attachments', 'readonly').objectStore('attachments').getAll();
-                const storedAttachments = await new Promise((resolve, reject) => {
-                    request.onsuccess = () => resolve(request.result.filter(attachment => attachment.protocol === protocol));
-                    request.onerror = () => reject(request.error);
-                });
-                database.close();
-
-                if (!storedAttachments.length) throw new Error('Anexos não encontrados neste navegador.');
-
-                storedAttachments.forEach(attachment => {
-                    const url = URL.createObjectURL(attachment.file);
+                for (const attachment of expectedAttachments) {
+                    const response = await fetch(
+                        `/api/admin/reports/${encodeURIComponent(protocol)}/attachments/${attachment.id}`,
+                        { cache: 'no-store' }
+                    );
+                    if (!response.ok) throw new Error('Não foi possível carregar os anexos.');
+                    const url = URL.createObjectURL(await response.blob());
                     attachmentObjectUrls.push(url);
                     const item = document.createElement('article');
                     item.className = 'overflow-hidden rounded-md border border-slate-200 bg-slate-50';
@@ -491,39 +479,93 @@
                     link.textContent = attachment.name;
                     item.appendChild(link);
                     container.appendChild(item);
-                });
-            } catch {
+                }
+            } catch (error) {
                 const message = document.createElement('p');
                 message.className = 'text-sm text-slate-500';
-                message.textContent = 'Os anexos registrados não estão disponíveis neste navegador.';
+                message.textContent = error.message || 'Não foi possível carregar os anexos.';
                 container.appendChild(message);
             }
 
             section.classList.remove('hidden');
         }
 
-        function getReports() {
-            let reports = [];
-            try {
-                const storedReports = JSON.parse(localStorage.getItem('ouvidoriaReports') || '[]');
-                reports = Array.isArray(storedReports) ? storedReports : [];
-            } catch {
-                reports = [];
+        async function getReports() {
+            const response = await fetch('/api/admin/reports', { cache: 'no-store' });
+            const result = await response.json();
+            if (!response.ok) {
+                const error = new Error(result.error || 'Não foi possível carregar os relatos.');
+                error.status = response.status;
+                throw error;
             }
-
-            const knownProtocols = new Set(reports.map(report => report.protocol));
-            demoReports.forEach(report => {
-                if (!knownProtocols.has(report.protocol)) reports.push({ ...report });
-            });
-
-            localStorage.setItem('ouvidoriaReports', JSON.stringify(reports));
-            return reports;
+            return result.reports;
         }
 
-        function renderReports() {
-            const reports = getReports();
+        function renderReportStatistics(reports) {
+            const categoryContainer = document.getElementById('reportCategoryStats');
+            const unitContainer = document.getElementById('reportUnitStats');
+            categoryContainer.replaceChildren();
+            unitContainer.replaceChildren();
+
+            if (!reports.length) {
+                categoryContainer.textContent = 'Nenhum relato recebido.';
+                unitContainer.textContent = 'Nenhum relato recebido.';
+                return;
+            }
+
+            const categoryCounts = new Map();
+            const unitCounts = new Map();
+            reports.forEach(report => {
+                categoryCounts.set(report.categoria, (categoryCounts.get(report.categoria) || 0) + 1);
+                unitCounts.set(report.unidade, (unitCounts.get(report.unidade) || 0) + 1);
+            });
+            Array.from(categoryCounts.entries()).sort((a, b) => b[1] - a[1]).forEach(([category, count]) => {
+                const row = document.createElement('div');
+                const heading = document.createElement('div');
+                heading.className = 'mb-1 flex justify-between';
+                const label = document.createElement('span');
+                label.textContent = category;
+                const value = document.createElement('strong');
+                const percentage = Math.round(count / reports.length * 100);
+                value.textContent = `${percentage}%`;
+                heading.append(label, value);
+                const bar = document.createElement('div');
+                bar.className = 'h-2 rounded-full bg-slate-100';
+                const fill = document.createElement('div');
+                fill.className = 'h-2 rounded-full bg-brand-red';
+                fill.style.width = `${percentage}%`;
+                bar.appendChild(fill);
+                row.append(heading, bar);
+                categoryContainer.appendChild(row);
+            });
+            Array.from(unitCounts.entries()).sort((a, b) => b[1] - a[1]).forEach(([unit, count]) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-3 rounded-md bg-slate-50 px-3 py-3';
+                const label = document.createElement('span');
+                label.textContent = unit;
+                const value = document.createElement('strong');
+                value.className = 'text-brand-navy';
+                value.textContent = `${count} relatos`;
+                row.append(label, value);
+                unitContainer.appendChild(row);
+            });
+        }
+
+        async function renderReports() {
+            const message = document.getElementById('reportLoadMessage');
             const tableBody = document.getElementById('dashTableBody');
             tableBody.replaceChildren();
+            message.classList.add('hidden');
+            let reports;
+            try {
+                reports = await getReports();
+                cachedReports = reports;
+            } catch (error) {
+                if (error.status === 401) window.lockManagement();
+                message.textContent = error.message || 'Não foi possível carregar os relatos.';
+                message.classList.remove('hidden');
+                return;
+            }
             const unitFilter = document.getElementById('reportUnitFilter');
             const unitNames = new Set(reports.map(report => report.unidade).filter(Boolean));
             const selectedUnit = unitFilter.value;
@@ -578,14 +620,24 @@
                 tableBody.appendChild(row);
             });
 
+            if (!reports.length) {
+                const row = document.createElement('tr');
+                const cell = document.createElement('td');
+                cell.colSpan = 6;
+                cell.className = 'px-5 py-8 text-center text-sm text-slate-500';
+                cell.textContent = 'Nenhum relato recebido.';
+                row.appendChild(cell);
+                tableBody.appendChild(row);
+            }
             document.getElementById('dashTotalCount').textContent = String(reports.length);
             document.getElementById('dashAnalysisCount').textContent = String(reports.filter(report => report.status === 'Em Análise' || report.status === 'Aguardando Retorno').length);
             document.getElementById('dashDoneCount').textContent = String(reports.filter(report => report.status === 'Concluído').length);
             document.getElementById('dashArchivedCount').textContent = String(reports.filter(report => report.status === 'Arquivado').length);
+            renderReportStatistics(reports);
         }
 
         async function openReportManager(protocol) {
-            const report = getReports().find(item => item.protocol === protocol);
+            const report = cachedReports.find(item => item.protocol === protocol);
             if (!report) return;
 
             clearAttachmentObjectUrls();
@@ -595,7 +647,7 @@
             document.getElementById('dialogCategory').textContent = report.categoria || '-';
             document.getElementById('dialogIdentity').textContent = report.identificacao === 'identificado' || report.identificacao === 'Identificado' ? 'Identificado' : 'Anônimo';
             document.getElementById('dialogDate').textContent = report.date || '-';
-            document.getElementById('dialogReport').textContent = report.relato || 'Este registro demonstrativo não possui a descrição do relato.';
+            document.getElementById('dialogReport').textContent = report.relato || '';
             document.getElementById('manageStatus').value = report.status || 'Novo';
             document.getElementById('manageFeedback').value = report.feedback || '';
 
@@ -606,40 +658,47 @@
             await renderReportAttachments(protocol, report.anexos || []);
         }
 
-        function saveReportUpdate(event) {
+        async function saveReportUpdate(event) {
             event.preventDefault();
             if (!window.managementAuthenticated) return;
-            const reports = getReports();
-            const report = reports.find(item => item.protocol === selectedProtocol);
-            if (!report) return;
-
-            report.status = document.getElementById('manageStatus').value;
-            report.feedback = document.getElementById('manageFeedback').value.trim() || `Status atualizado para: ${report.status}.`;
-            report.updatedAt = new Date().toLocaleString('pt-BR');
-            localStorage.setItem('ouvidoriaReports', JSON.stringify(reports));
-            document.getElementById('reportDialog').close();
-            renderReports();
+            const submitButton = document.querySelector('#reportManagementForm button[type="submit"]');
+            submitButton.disabled = true;
+            try {
+                const response = await fetch(`/api/admin/reports/${encodeURIComponent(selectedProtocol)}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        status: document.getElementById('manageStatus').value,
+                        feedback: document.getElementById('manageFeedback').value.trim()
+                    })
+                });
+                const result = await response.json();
+                if (!response.ok) {
+                    if (response.status === 401) window.lockManagement();
+                    throw new Error(result.error || 'Não foi possível salvar a atualização.');
+                }
+                document.getElementById('reportDialog').close();
+                await renderReports();
+            } catch (error) {
+                const message = document.getElementById('reportLoadMessage');
+                message.textContent = error.message || 'Não foi possível salvar a atualização.';
+                message.classList.remove('hidden');
+            } finally {
+                submitButton.disabled = false;
+            }
         }
 
-        document.getElementById('reportManagementForm').addEventListener('submit', async event => {
-            try {
-                const session = await fetch('/api/auth/session', { cache: 'no-store' });
-                if (!session.ok) {
-                    window.lockManagement();
-                    return;
-                }
-                saveReportUpdate(event);
-            } catch {
-                window.showAuthMessage('Não foi possível validar a sessão. Verifique a conexão e tente novamente.', 'error');
-            }
-        });
+        document.getElementById('reportManagementForm').addEventListener('submit', saveReportUpdate);
         document.getElementById('closeReportDialog').addEventListener('click', () => document.getElementById('reportDialog').close());
         document.getElementById('cancelReportEdit').addEventListener('click', () => document.getElementById('reportDialog').close());
         document.getElementById('reportDialog').addEventListener('close', clearAttachmentObjectUrls);
         document.getElementById('reportUnitFilter').addEventListener('change', renderReports);
-        window.addEventListener('storage', event => {
-            if (event.key === 'ouvidoriaReports' && window.managementAuthenticated) renderReports();
+        window.addEventListener('focus', () => {
+            if (window.managementAuthenticated) renderReports();
         });
+        window.setInterval(() => {
+            if (window.managementAuthenticated && document.visibilityState === 'visible') renderReports();
+        }, 30000);
     </script>
 </body>
 </html>

@@ -7,8 +7,10 @@
     const loginForm = document.getElementById('loginForm');
     const recoveryForm = document.getElementById('recoveryForm');
     const resetForm = document.getElementById('resetForm');
-    const authForms = [loginForm, recoveryForm, resetForm];
+    const passwordChangeForm = document.getElementById('passwordChangeForm');
+    const authForms = [loginForm, recoveryForm, resetForm, passwordChangeForm];
     const resetToken = new URLSearchParams(window.location.search).get('token');
+    let pendingPasswordChange = null;
 
     window.managementAuthenticated = false;
 
@@ -35,6 +37,7 @@
     });
 
     function showLogin() {
+        pendingPasswordChange = null;
         window.managementAuthenticated = false;
         managementApp.classList.add('hidden');
         authView.classList.remove('hidden');
@@ -49,6 +52,7 @@
     }
 
     function unlockManagement(username, role) {
+        pendingPasswordChange = null;
         window.managementAuthenticated = true;
         authView.classList.add('hidden');
         managementApp.classList.remove('hidden');
@@ -57,6 +61,16 @@
         document.getElementById('dashTableBody').replaceChildren();
         window.renderManagementReports();
         if (typeof window.loadManagerAdministration === 'function') window.loadManagerAdministration(role);
+    }
+
+    function requirePasswordChange(username, role) {
+        pendingPasswordChange = { username, role };
+        window.managementAuthenticated = false;
+        managementApp.classList.add('hidden');
+        authView.classList.remove('hidden');
+        document.getElementById('authTitle').textContent = 'Atualize sua senha';
+        showForm(passwordChangeForm);
+        showAuthMessage('Esta senha é temporária. Crie sua senha pessoal para continuar.');
     }
 
     window.showAuthMessage = showAuthMessage;
@@ -73,7 +87,8 @@
             .then(async response => {
                 if (response.ok) {
                     const session = await response.json();
-                    unlockManagement(session.username, session.role);
+                    if (session.mustChangePassword) requirePasswordChange(session.username, session.role);
+                    else unlockManagement(session.username, session.role);
                 } else {
                     showLogin();
                 }
@@ -106,8 +121,40 @@
             const result = await response.json();
             if (!response.ok) throw new Error(result.error || 'Não foi possível entrar.');
             loginForm.reset();
-            showAuthMessage('Acesso autorizado.', 'success');
-            unlockManagement(result.username, result.role);
+            if (result.mustChangePassword) requirePasswordChange(result.username, result.role);
+            else unlockManagement(result.username, result.role);
+        } catch (error) {
+            showAuthMessage(error.message || 'Não foi possível acessar o servidor. Tente novamente.', 'error');
+        } finally {
+            submitButton.disabled = false;
+        }
+    });
+
+    passwordChangeForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        const password = document.getElementById('firstNewPassword').value;
+        if (password !== document.getElementById('confirmFirstNewPassword').value) {
+            showAuthMessage('As senhas não coincidem.', 'error');
+            return;
+        }
+
+        const submitButton = passwordChangeForm.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        try {
+            const response = await fetch('/api/auth/change-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    currentPassword: document.getElementById('temporaryPassword').value,
+                    password
+                })
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || 'Não foi possível atualizar a senha.');
+            passwordChangeForm.reset();
+            const manager = pendingPasswordChange;
+            if (!manager) throw new Error('Sessão inválida. Entre novamente.');
+            unlockManagement(manager.username, manager.role);
         } catch (error) {
             showAuthMessage(error.message || 'Não foi possível acessar o servidor. Tente novamente.', 'error');
         } finally {
