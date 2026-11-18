@@ -26,6 +26,15 @@
         authMessage.classList.add('hidden');
     }
 
+    async function readApiResponse(response) {
+        const body = await response.text();
+        try {
+            return JSON.parse(body);
+        } catch {
+            throw new Error(`A API não retornou JSON (HTTP ${response.status}). Verifique se o servidor está ativo e acesse o painel pelo endereço do servidor ou do túnel, não pela cópia estática do Netlify.`);
+        }
+    }
+
     document.querySelectorAll('.password-visibility-toggle').forEach(button => {
         button.addEventListener('click', () => {
             const input = document.getElementById(button.dataset.passwordTarget);
@@ -118,7 +127,7 @@
                     password: document.getElementById('loginPassword').value
                 })
             });
-            const result = await response.json();
+            const result = await readApiResponse(response);
             if (!response.ok) throw new Error(result.error || 'Não foi possível entrar.');
             loginForm.reset();
             if (result.mustChangePassword) requirePasswordChange(result.username, result.role);
@@ -149,7 +158,7 @@
                     password
                 })
             });
-            const result = await response.json();
+            const result = await readApiResponse(response);
             if (!response.ok) throw new Error(result.error || 'Não foi possível atualizar a senha.');
             passwordChangeForm.reset();
             const manager = pendingPasswordChange;
@@ -175,7 +184,7 @@
                     contact: document.getElementById('recoveryContact').value
                 })
             });
-            const result = await response.json();
+            const result = await readApiResponse(response);
             if (!response.ok) throw new Error(result.error || 'Não foi possível solicitar a recuperação.');
             recoveryForm.reset();
             showAuthMessage(result.message, 'success');
@@ -202,7 +211,7 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ token: resetToken, password })
             });
-            const result = await response.json();
+            const result = await readApiResponse(response);
             if (!response.ok) throw new Error(result.error || 'Não foi possível redefinir a senha.');
             history.replaceState(null, '', window.location.pathname);
             resetForm.reset();
