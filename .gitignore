@@ -2,6 +2,9 @@
 .env.*
 !.env.example
 
+.venv/
+__pycache__/
+*.py[cod]
 node_modules/
 data/
 
@@ -10,7 +13,5 @@ data/
 *.db
 *.db-*
 *.log
-npm-debug.log*
-
 .DS_Store
 Thumbs.db

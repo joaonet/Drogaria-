@@ -31,7 +31,7 @@
         try {
             return JSON.parse(body);
         } catch {
-            throw new Error(`A API não retornou JSON (HTTP ${response.status}). Verifique se o servidor está ativo e acesse o painel pelo endereço do servidor ou do túnel, não pela cópia estática do Netlify.`);
+            throw new Error(`A API não retornou JSON (HTTP ${response.status}). Verifique se o servidor está ativo e se API_BASE_URL aponta para o túnel HTTPS configurado.`);
         }
     }
 
@@ -92,7 +92,7 @@
         showForm(resetForm);
     } else {
         showForm(loginForm);
-        fetch('/api/auth/session', { cache: 'no-store' })
+        window.apiFetch('/api/auth/session', { cache: 'no-store' })
             .then(async response => {
                 if (response.ok) {
                     const session = await response.json();
@@ -119,7 +119,7 @@
         const submitButton = loginForm.querySelector('button[type="submit"]');
         submitButton.disabled = true;
         try {
-            const response = await fetch('/api/auth/login', {
+            const response = await window.apiFetch('/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -150,7 +150,7 @@
         const submitButton = passwordChangeForm.querySelector('button[type="submit"]');
         submitButton.disabled = true;
         try {
-            const response = await fetch('/api/auth/change-password', {
+            const response = await window.apiFetch('/api/auth/change-password', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -176,7 +176,7 @@
         const submitButton = recoveryForm.querySelector('button[type="submit"]');
         submitButton.disabled = true;
         try {
-            const response = await fetch('/api/auth/recovery', {
+            const response = await window.apiFetch('/api/auth/recovery', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -206,7 +206,7 @@
         const submitButton = resetForm.querySelector('button[type="submit"]');
         submitButton.disabled = true;
         try {
-            const response = await fetch('/api/auth/reset', {
+            const response = await window.apiFetch('/api/auth/reset', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ token: resetToken, password })
@@ -226,7 +226,7 @@
 
     document.getElementById('logoutButton').addEventListener('click', async () => {
         try {
-            const response = await fetch('/api/auth/logout', {
+            const response = await window.apiFetch('/api/auth/logout', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: '{}'

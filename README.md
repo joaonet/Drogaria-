@@ -1,54 +1,68 @@
-# Painel de Gestão da Ouvidoria
+# Ouvidoria DrogaMarys
+
+Site estático publicado no Netlify e API Python executada no computador local. A API e o banco SQLite ficam nesta máquina; um Cloudflare Tunnel HTTPS encaminha as chamadas do site até o servidor local.
 
 ## Requisitos
 
-- Node.js 22.13 ou superior
-- SMTP e/ou Twilio apenas se quiser oferecer recuperação de senha por e-mail ou SMS
+- Python 3.10 ou superior (somente biblioteca padrão; não é necessário instalar pacotes).
+- `cloudflared` para disponibilizar a API pela internet.
+- SMTP e/ou Twilio apenas se quiser oferecer recuperação de senha por e-mail ou SMS.
 
-## Instalação e primeira conta
+## Primeira execução local
 
-1. Abra um terminal nesta pasta e instale as dependências:
-
-   ```powershell
-   npm.cmd install
-   ```
-
-2. Crie o arquivo local de configuração:
+1. Abra um terminal nesta pasta e crie a configuração:
 
    ```powershell
    Copy-Item .env.example .env
    ```
 
-3. Edite `.env` e preencha `INITIAL_MANAGER_USERNAME`, `INITIAL_MANAGER_PASSWORD` (mínimo de 12 caracteres) e ao menos um contato controlado pelo administrador (`INITIAL_MANAGER_EMAIL` e/ou `INITIAL_MANAGER_PHONE`). Para celular, inclua código do país, DDD e número. Essa conta inicial recebe o perfil de administradora e só é criada quando o banco ainda não contém gestores. Em bancos já existentes, a primeira conta é promovida a administradora se ainda não houver nenhuma. O arquivo `.env` e o banco de dados não devem ser compartilhados nem publicados.
+2. Edite `.env` e preencha `INITIAL_MANAGER_USERNAME`, `INITIAL_MANAGER_PASSWORD` (mínimo de 12 caracteres) e ao menos um contato controlado pelo administrador (`INITIAL_MANAGER_EMAIL` e/ou `INITIAL_MANAGER_PHONE`). Essa conta recebe o perfil de administradora e só é criada quando o banco ainda não contém gestores. O arquivo `.env` e o banco de dados não devem ser compartilhados nem publicados.
 
-4. Opcionalmente, configure o canal de recuperação de senha:
-   - **E-mail:** `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` e `SMTP_FROM`.
-   - **SMS:** `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` e `TWILIO_FROM` ou `TWILIO_MESSAGING_SERVICE_SID`. O celular cadastrado deve incluir código do país e DDD.
-
-5. Inicie o servidor e abra o endereço local:
+3. Inicie o servidor:
 
    ```powershell
-   npm.cmd start
+   py -3 server.py
    ```
 
-   Acesse `http://localhost:3000/painel-gestao.html`. Não abra o arquivo HTML diretamente: login e recuperação dependem da API do servidor.
+4. Acesse `http://localhost:3000/painel-gestao.html`. Não abra os arquivos HTML diretamente.
 
-O painel aceita login com usuário, e-mail ou celular. Administradores autenticados podem criar gestores informando usuário, contato e senha temporária (mínimo de 8 caracteres; por exemplo, `Mudar@123`). A mesma senha temporária pode ser reutilizada, mas isso é menos seguro; entregue-a diretamente ao gestor. No primeiro acesso, ele precisa substituí-la por uma senha pessoal com pelo menos 12 caracteres. Não é necessário enviar e-mail ou SMS para criar a conta. Não há cadastro público, e gestores não podem criar contas. A opção “Esqueci minha senha” continua usando link temporário por e-mail ou SMS e requer a configuração do canal correspondente. Tentativas são limitadas e as senhas são armazenadas com scrypt; sessões e tokens ficam no banco `data/auth.sqlite`.
+O SQLite existente em `data/auth.sqlite` é mantido e reutilizado; as tabelas necessárias são atualizadas na inicialização. Relatos, anexos, gestores, sessões e tokens de recuperação continuam no banco local. O site público retorna somente o status do protocolo, sem dados pessoais ou o conteúdo do relato.
 
-Os relatos, anexos e atualizações são armazenados no SQLite do servidor (`data/auth.sqlite`), enquanto a consulta pública do protocolo retorna apenas status, unidade, data e atualização. Proteja o computador e faça cópias de segurança do banco. Dados que estavam no `localStorage` ou no IndexedDB de navegadores antes desta alteração não são migrados automaticamente.
+O painel aceita login com usuário, e-mail ou celular. Administradores podem criar gestores com senha temporária (mínimo de 8 caracteres); no primeiro acesso, cada gestor precisa definir uma senha pessoal com pelo menos 12 caracteres. A recuperação por e-mail/SMS requer configurar o canal correspondente no `.env`.
 
-## Acesso público mantendo o servidor neste computador
+## Publicar o site no Netlify e manter a API local
 
-O próprio servidor Node entrega o site público, o painel e a API pela mesma origem. O Git guarda o código, e o Netlify pode publicar uma cópia estática, mas essa cópia não executa `server.js` nem acessa o SQLite local. Para esta arquitetura, os visitantes devem acessar o endereço do túnel apontado para este servidor, não a cópia estática do Netlify.
+O Netlify publica os arquivos estáticos (a regra em `_redirects` serve `drogaria.html` na rota `/`), mas não executa o servidor Python nem consegue acessar diretamente o SQLite deste computador. Para conectar o site hospedado à API local:
 
-Para um teste rápido, um [Cloudflare Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) pode expor temporariamente `http://localhost:3000`. Instale o `cloudflared` para Windows pelas [instruções oficiais](https://developers.cloudflare.com/tunnel/downloads/), inicie `npm.cmd start` e, em outro terminal, execute:
+1. Configure um [Cloudflare Tunnel nomeado](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) com um hostname HTTPS estável apontado para `http://localhost:3000`; consulte também as [instruções do cloudflared para Windows](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/). Mantenha o computador ligado e conectado. Não exponha a porta diretamente no roteador e não use Quick Tunnel para produção, pois o endereço temporário muda.
+2. Edite `assets/js/api-config.js` no código que será publicado no Netlify e informe o hostname do túnel:
 
-   ```powershell
-   cloudflared tunnel --url http://localhost:3000
+   ```js
+   window.API_BASE_URL = 'https://api.seudominio.com';
    ```
 
-Esse endereço temporário muda e não é indicado para clientes. Para uso público contínuo, configure um Cloudflare Tunnel nomeado com domínio estável e inicialização automática no Windows. No `.env`, configure `NODE_ENV=production`, `APP_BASE_URL` com o endereço HTTPS estável (sem barra final) e `TRUST_CLOUDFLARE_IP_HEADER=true`. Aponte o túnel para `http://localhost:3000`, mantenha o computador ligado e conectado, e não abra a porta do servidor diretamente no roteador. Siga a documentação oficial do Cloudflare para configurar o túnel e sua inicialização automática.
+3. No `.env` da máquina que executa o servidor, configure os endereços reais do site e do túnel:
 
-Essa configuração mantém o banco neste computador, então quedas de energia, internet ou do equipamento deixam o site indisponível. O servidor usa HTTPS público por meio do túnel; mantenha o sistema operacional, Node.js e `cloudflared` atualizados. A recuperação de senha por e-mail/SMS só funcionará depois da configuração de um provedor em `.env`.
+   ```dotenv
+   NODE_ENV=production
+   APP_BASE_URL=https://seudominio.com
+   CORS_ALLOWED_ORIGINS=https://seudominio.com,https://www.seudominio.com
+   TRUST_CLOUDFLARE_IP_HEADER=true
+   ```
 
-Relatos podem conter informações pessoais ou sensíveis. Restrinja o acesso às contas do painel e aos arquivos de banco e backup. O banco local não é criptografado automaticamente.
+   `APP_BASE_URL` deve ser o endereço do site no Netlify/domínio próprio (também usado nos links de recuperação). `CORS_ALLOWED_ORIGINS` deve conter apenas as origens exatas do site, separadas por vírgula e sem caminhos ou barra final. Inclua somente as variantes que realmente usa. Não use `*`.
+4. Publique o site no Netlify, inicie o servidor com `py -3 server.py` e configure o túnel para iniciar junto com o computador.
+
+Para evitar bloqueios de cookies de terceiros nos navegadores, prefira usar um domínio próprio no Netlify e um hostname da API sob o mesmo domínio registrado (por exemplo, site `seudominio.com` e API `api.seudominio.com`). O backend aceita chamadas cross-origin somente das origens autorizadas e usa cookies de sessão `HttpOnly`, `Secure` e `SameSite=None` em produção.
+
+O endereço do túnel é público: mantenha o computador e o sistema operacional atualizados, use senhas fortes, proteja `.env` e o banco, e faça cópias de segurança de `data/auth.sqlite`. Se a máquina, a energia ou a conexão ficarem indisponíveis, o site publicado não conseguirá gravar ou consultar relatos. Dados antigos mantidos somente no `localStorage` ou no IndexedDB dos navegadores não são migrados automaticamente.
+
+## Testes
+
+Execute os testes automatizados com:
+
+```powershell
+py -3 -m unittest -v
+```
+
+O servidor usa somente módulos incluídos no Python; não há dependências npm nem `pip` para instalar.

@@ -7,6 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <script src="assets/js/api-config.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -384,7 +385,7 @@
             }
 
             try {
-                const response = await fetch('/api/admin/managers', { cache: 'no-store' });
+                const response = await window.apiFetch('/api/admin/managers', { cache: 'no-store' });
                 const result = await response.json();
                 if (!response.ok) throw new Error(result.error || 'Não foi possível carregar as contas.');
                 renderManagers(result.managers);
@@ -408,7 +409,7 @@
             button.disabled = true;
             managerAdminMessage.classList.add('hidden');
             try {
-                const response = await fetch('/api/admin/managers', {
+                const response = await window.apiFetch('/api/admin/managers', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -452,7 +453,7 @@
 
             try {
                 for (const attachment of expectedAttachments) {
-                    const response = await fetch(
+                    const response = await window.apiFetch(
                         `/api/admin/reports/${encodeURIComponent(protocol)}/attachments/${attachment.id}`,
                         { cache: 'no-store' }
                     );
@@ -491,7 +492,7 @@
         }
 
         async function getReports() {
-            const response = await fetch('/api/admin/reports', { cache: 'no-store' });
+            const response = await window.apiFetch('/api/admin/reports', { cache: 'no-store' });
             const result = await response.json();
             if (!response.ok) {
                 const error = new Error(result.error || 'Não foi possível carregar os relatos.');
@@ -664,7 +665,7 @@
             const submitButton = document.querySelector('#reportManagementForm button[type="submit"]');
             submitButton.disabled = true;
             try {
-                const response = await fetch(`/api/admin/reports/${encodeURIComponent(selectedProtocol)}`, {
+                const response = await window.apiFetch(`/api/admin/reports/${encodeURIComponent(selectedProtocol)}`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
