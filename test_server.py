@@ -123,13 +123,89 @@ class ServerTests(unittest.TestCase):
         manager_cookie = headers.get("Set-Cookie").split(";", 1)[0]
         status, _, _ = self.post_json(
             "/api/auth/change-password",
-            {"currentPassword": "Mudar@123", "password": "senha-gestor-segura-123"},
+            {"currentPassword": "Mudar@123", "password": "gestor12"},
             manager_cookie,
         )
         self.assertEqual(status, 200)
         status, _, body = self.request("/api/auth/session", cookie=manager_cookie)
         self.assertEqual(status, 200)
         self.assertFalse(json.loads(body)["mustChangePassword"])
+
+    def test_manager_can_rename_account_and_change_password_with_current_password(self):
+        self.assertEqual(
+            self.post_json(
+                "/api/auth/profile",
+                {"username": "admin-renomeado", "currentPassword": "senha-admin-teste-123"},
+            )[0],
+            401,
+        )
+        admin_cookie = self.login_admin()
+        self.db.execute(
+            """
+            INSERT INTO managers (username, email, password_hash, created_at, role)
+            VALUES (?, ?, ?, ?, 'manager')
+            """,
+            ("outro-gestor", "outro@example.com", server.hash_password("senha-outro-gestor-123"), int(server.time.time() * 1000)),
+        )
+
+        status, _, _ = self.post_json(
+            "/api/auth/profile",
+            {
+                "username": "admin-renomeado",
+                "currentPassword": "senha-incorreta",
+                "newPassword": "nova-senha-admin-segura-123",
+            },
+            admin_cookie,
+        )
+        self.assertEqual(status, 401)
+
+        status, _, _ = self.post_json(
+            "/api/auth/profile",
+            {
+                "username": "outro-gestor",
+                "currentPassword": "senha-admin-teste-123",
+            },
+            admin_cookie,
+        )
+        self.assertEqual(status, 409)
+
+        status, _, _ = self.post_json(
+            "/api/auth/profile",
+            {
+                "username": "admin-renomeado",
+                "currentPassword": "senha-admin-teste-123",
+                "newPassword": "1234567",
+            },
+            admin_cookie,
+        )
+        self.assertEqual(status, 400)
+
+        status, _, body = self.post_json(
+            "/api/auth/profile",
+            {
+                "username": "admin-renomeado",
+                "currentPassword": "senha-admin-teste-123",
+                "newPassword": "nova1234",
+            },
+            admin_cookie,
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body)["username"], "admin-renomeado")
+
+        status, _, body = self.request("/api/auth/session", cookie=admin_cookie)
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body)["username"], "admin-renomeado")
+
+        status, _, _ = self.post_json(
+            "/api/auth/login",
+            {"identity": "admin-teste", "password": "senha-admin-teste-123"},
+        )
+        self.assertEqual(status, 401)
+        status, _, _ = self.post_json(
+            "/api/auth/login",
+            {"identity": "admin-renomeado", "password": "nova1234"},
+        )
+        self.assertEqual(status, 200)
 
     def test_reports_attachments_status_privacy_and_cors(self):
         status, _, body = self.post_json(
@@ -214,7 +290,7 @@ class ServerTests(unittest.TestCase):
         )
         status, _, _ = self.post_json(
             "/api/auth/reset",
-            {"token": token, "password": "nova-senha-segura-123"},
+            {"token": token, "password": "nova1234"},
         )
         self.assertEqual(status, 200)
         status, _, body = self.request("/api/auth/session", cookie=admin_cookie)
@@ -226,7 +302,7 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(status, 400)
         status, _, _ = self.post_json(
             "/api/auth/login",
-            {"identity": "admin-teste", "password": "nova-senha-segura-123"},
+            {"identity": "admin-teste", "password": "nova1234"},
         )
         self.assertEqual(status, 200)
 

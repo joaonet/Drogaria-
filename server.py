@@ -53,7 +53,7 @@ SESSION_COOKIE = "dm_management_session"
 SESSION_TTL_MS = 12 * 60 * 60 * 1000
 RESET_TTL_MS = 15 * 60 * 1000
 RATE_WINDOW_MS = 15 * 60 * 1000
-PASSWORD_MIN_LENGTH = 12
+PASSWORD_MIN_LENGTH = 8
 TEMPORARY_PASSWORD_MIN_LENGTH = 8
 MAX_REPORT_BODY_BYTES = 16 * 1024 * 1024
 MAX_ATTACHMENT_COUNT = 5
@@ -696,6 +696,8 @@ class DrogariaRequestHandler(BaseHTTPRequestHandler):
             return self.login(db, body, ip)
         if route == "POST /api/admin/managers":
             return self.create_manager(db, body, ip)
+        if route == "POST /api/auth/profile":
+            return self.update_own_account(db, body, ip)
         if route == "POST /api/auth/change-password":
             return self.change_password(db, body, ip)
         if route == "POST /api/auth/logout":
@@ -885,6 +887,60 @@ class DrogariaRequestHandler(BaseHTTPRequestHandler):
             201,
             {"message": "Conta criada. Entregue a senha temporária ao gestor; ele deverá criar uma nova senha no primeiro acesso."},
         )
+
+    def update_own_account(self, db, body, ip):
+        if is_rate_limited(db, ip, "update-account", 10):
+            return self.send_json(429, {"error": "Muitas tentativas. Aguarde 15 minutos."})
+        manager = manager_for_session(db, self)
+        if not manager:
+            return self.send_json(401, {"error": "Sessão encerrada. Entre novamente."})
+        if manager["must_change_password"]:
+            return self.send_json(403, {"error": "Altere sua senha temporária antes de continuar."})
+
+        username = str(body.get("username") or "").strip()
+        current_password = str(body.get("currentPassword") or "")
+        new_password = str(body.get("newPassword") or "")
+        if not username or len(username) > 64 or re.search(r"[\x00-\x1f\x7f]", username):
+            return self.send_json(400, {"error": "Informe um nome de usuário válido (até 64 caracteres)."})
+        if not current_password:
+            return self.send_json(400, {"error": "Informe sua senha atual para confirmar as alterações."})
+        if not verify_password(current_password, manager["password_hash"]):
+            return self.send_json(401, {"error": "Senha atual incorreta."})
+        if new_password and not is_valid_password(new_password):
+            return self.send_json(400, {"error": f"A nova senha precisa ter pelo menos {PASSWORD_MIN_LENGTH} caracteres."})
+        if username == manager["username"] and not new_password:
+            return self.send_json(400, {"error": "Informe um novo usuário ou senha para atualizar a conta."})
+
+        duplicate = db.execute(
+            "SELECT id FROM managers WHERE username = ? COLLATE NOCASE AND id != ?",
+            (username, manager["id"]),
+        ).fetchone()
+        if duplicate:
+            return self.send_json(409, {"error": "Esse nome de usuário já está cadastrado."})
+
+        cookie = parse_cookies(self.headers.get("Cookie", "")).get(SESSION_COOKIE)
+        token_hash = digest_token(cookie)
+        password_hash = hash_password(new_password) if new_password else manager["password_hash"]
+        db.execute("BEGIN")
+        try:
+            updated = db.execute(
+                """
+                UPDATE managers SET username = ?, password_hash = ?
+                WHERE id = ? AND password_hash = ?
+                """,
+                (username, password_hash, manager["id"], manager["password_hash"]),
+            )
+            if not updated.rowcount:
+                db.execute("ROLLBACK")
+                return self.send_json(409, {"error": "A conta foi alterada em outra sessão. Entre novamente."})
+            if new_password:
+                db.execute("DELETE FROM password_resets WHERE manager_id = ?", (manager["id"],))
+                db.execute("DELETE FROM sessions WHERE manager_id = ? AND token_hash != ?", (manager["id"], token_hash))
+            db.execute("COMMIT")
+        except Exception:
+            db.execute("ROLLBACK")
+            raise
+        return self.send_json(200, {"username": username, "message": "Dados da conta atualizados."})
 
     def change_password(self, db, body, ip):
         if is_rate_limited(db, ip, "change-password", 10):

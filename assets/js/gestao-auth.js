@@ -69,7 +69,7 @@
         document.querySelector('#managementApp header h1').textContent = 'Painel de Gestão';
         document.getElementById('dashTableBody').replaceChildren();
         window.renderManagementReports();
-        if (typeof window.loadManagerAdministration === 'function') window.loadManagerAdministration(role);
+        if (typeof window.loadManagerAdministration === 'function') window.loadManagerAdministration(role, username);
     }
 
     function requirePasswordChange(username, role) {

@@ -16,7 +16,7 @@ Site estático publicado no Netlify e API Python executada no computador local. 
    Copy-Item .env.example .env
    ```
 
-2. Edite `.env` e preencha `INITIAL_MANAGER_USERNAME`, `INITIAL_MANAGER_PASSWORD` (mínimo de 12 caracteres) e ao menos um contato controlado pelo administrador (`INITIAL_MANAGER_EMAIL` e/ou `INITIAL_MANAGER_PHONE`). Essa conta recebe o perfil de administradora e só é criada quando o banco ainda não contém gestores. O arquivo `.env` e o banco de dados não devem ser compartilhados nem publicados.
+2. Edite `.env` e preencha `INITIAL_MANAGER_USERNAME`, `INITIAL_MANAGER_PASSWORD` (mínimo de 8 caracteres) e ao menos um contato controlado pelo administrador (`INITIAL_MANAGER_EMAIL` e/ou `INITIAL_MANAGER_PHONE`). Essa conta recebe o perfil de administradora e só é criada quando o banco ainda não contém gestores. O arquivo `.env` e o banco de dados não devem ser compartilhados nem publicados.
 
 3. Inicie o servidor:
 
@@ -28,7 +28,7 @@ Site estático publicado no Netlify e API Python executada no computador local. 
 
 O SQLite existente em `data/auth.sqlite` é mantido e reutilizado; as tabelas necessárias são atualizadas na inicialização. Relatos, anexos, gestores, sessões e tokens de recuperação continuam no banco local. O site público retorna somente o status do protocolo, sem dados pessoais ou o conteúdo do relato.
 
-O painel aceita login com usuário, e-mail ou celular. Administradores podem criar gestores com senha temporária (mínimo de 8 caracteres); no primeiro acesso, cada gestor precisa definir uma senha pessoal com pelo menos 12 caracteres. A recuperação por e-mail/SMS requer configurar o canal correspondente no `.env`.
+O painel aceita login com usuário, e-mail ou celular. Senhas iniciais, novas senhas, alterações de senha e redefinições precisam ter pelo menos 8 caracteres. Administradores podem atualizar o próprio usuário e senha na seção “Minha conta”, confirmando a senha atual. Também podem criar gestores com senha temporária (mínimo de 8 caracteres); no primeiro acesso, cada gestor precisa definir uma senha pessoal com pelo menos 8 caracteres. A recuperação por e-mail/SMS requer configurar o canal correspondente no `.env`.
 
 ## Publicar o site no Netlify e manter a API local
 
