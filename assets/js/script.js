@@ -6,7 +6,7 @@ const submittedReports = [
         categoria: 'Operação da Loja',
         status: 'Em Análise',
         date: '02/10/2026',
-        feedback: 'O relato foi recebido pela Ouvidoria do Grupo A e está sob análise do comitê de compliance.'
+        feedback: 'O relato foi recebido pela Ouvidoria da Rede DrogaMarys e está sob análise do comitê de compliance.'
     },
     {
         protocol: '#DM-2026-78105',
