@@ -1,61 +1,56 @@
 # Ouvidoria DrogaMarys
 
-Site estático publicado no Netlify e API Python executada no computador local. A API e o banco SQLite ficam nesta máquina; um Cloudflare Tunnel HTTPS encaminha as chamadas do site até o servidor local.
+O site público é publicado pelo Netlify. A API Python e o banco SQLite rodam juntos no computador Windows do cliente; um Cloudflare Tunnel encaminha as chamadas para `http://localhost:3000`. O repositório não deve conter o arquivo `.env` nem o banco.
 
-## Requisitos
+## Preparar o computador do cliente
 
-- Python 3.10 ou superior (somente biblioteca padrão; não é necessário instalar pacotes).
-- `cloudflared` para disponibilizar a API pela internet.
-- SMTP e/ou Twilio apenas se quiser oferecer recuperação de senha por e-mail ou SMS.
+Instale Python 3.10 ou superior e Git no computador que manterá a API e o banco. Clone o repositório do GitHub nessa máquina e abra um PowerShell na pasta clonada.
 
-## Primeira execução local
-
-1. Abra um terminal nesta pasta e crie a configuração:
+1. Crie o arquivo de configuração local:
 
    ```powershell
    Copy-Item .env.example .env
    ```
 
-2. Edite `.env` e preencha `INITIAL_MANAGER_USERNAME`, `INITIAL_MANAGER_PASSWORD` (mínimo de 8 caracteres) e ao menos um contato controlado pelo administrador (`INITIAL_MANAGER_EMAIL` e/ou `INITIAL_MANAGER_PHONE`). Essa conta recebe o perfil de administradora e só é criada quando o banco ainda não contém gestores. O arquivo `.env` e o banco de dados não devem ser compartilhados nem publicados.
+2. Edite `.env` com o domínio do site e os dados iniciais do administrador:
 
-3. Inicie o servidor:
+   ```dotenv
+   PORT=3000
+   NODE_ENV=production
+   APP_BASE_URL=https://drogamarys.com.br
+   CORS_ALLOWED_ORIGINS=https://drogamarys.com.br,https://www.drogamarys.com.br
+   TRUST_CLOUDFLARE_IP_HEADER=true
+   INITIAL_MANAGER_USERNAME=escolha_um_usuario
+   INITIAL_MANAGER_EMAIL=email_do_administrador
+   INITIAL_MANAGER_PASSWORD=defina_uma_senha_com_8_ou_mais_caracteres
+   ```
+
+   Use os endereços públicos reais do site em `APP_BASE_URL` e `CORS_ALLOWED_ORIGINS`. Se ainda estiver acessando o site pelo endereço `*.netlify.app`, inclua essa origem exata em `CORS_ALLOWED_ORIGINS` durante a configuração. Preencha um e-mail ou celular válido para a conta inicial. A senha deve ter pelo menos 8 caracteres. Não compartilhe nem envie `.env` ao Git.
+
+3. Como o cliente começará com um banco vazio, **não copie** `data/auth.sqlite` do computador de desenvolvimento. Na primeira inicialização, o servidor cria o banco em `data/auth.sqlite` e a conta de administrador configurada no `.env`.
+4. Inicie o servidor:
 
    ```powershell
    py -3 server.py
    ```
 
-4. Acesse `http://localhost:3000/painel-gestao.html`. Não abra os arquivos HTML diretamente.
+   Mantenha-o ativo. Para uso contínuo, configure o servidor e o `cloudflared` para iniciarem com o Windows.
 
-O SQLite existente em `data/auth.sqlite` é mantido e reutilizado; as tabelas necessárias são atualizadas na inicialização. Relatos, anexos, gestores, sessões e tokens de recuperação continuam no banco local. O site público retorna somente o status do protocolo, sem dados pessoais ou o conteúdo do relato.
+## Configurar domínio e túnel
 
-O painel aceita login com usuário, e-mail ou celular. Senhas iniciais, novas senhas, alterações de senha e redefinições precisam ter pelo menos 8 caracteres. Administradores podem atualizar o próprio usuário e senha na seção “Minha conta”, confirmando a senha atual. Também podem criar gestores com senha temporária (mínimo de 8 caracteres); no primeiro acesso, cada gestor precisa definir uma senha pessoal com pelo menos 8 caracteres. A recuperação por e-mail/SMS requer configurar o canal correspondente no `.env`.
+O Netlify publica somente os arquivos estáticos; não executa o servidor Python nem acessa diretamente o SQLite.
 
-## Publicar o site no Netlify e manter a API local
+1. No Netlify, conecte o repositório e adicione `drogamarys.com.br` e `www.drogamarys.com.br` ao site. Configure no DNS os registros indicados pelo Netlify, preservando os registros de e-mail existentes.
+2. A configuração do frontend em `assets/js/api-config.js` já aponta para `https://api.drogamarys.com.br`. Envie essa versão ao GitHub para o Netlify publicar a atualização.
+3. No Cloudflare, mantenha a rota publicada `api.drogamarys.com.br` apontando para `http://localhost:3000`. Instale o conector do túnel no computador do cliente pelo painel do Cloudflare. O token de instalação é secreto: não o coloque no Git nem o compartilhe em mensagens.
+4. Como o DNS está no Registro.br, crie lá um registro CNAME com nome `api` apontando para `<ID-DO-TÚNEL>.cfargotunnel.com`. Copie o ID do túnel nos detalhes do túnel no Cloudflare; não use o ID da réplica. Mantenha os demais registros DNS.
+5. Na troca para o computador do cliente, pare o conector no computador de desenvolvimento antes de ativar o conector no cliente. Não deixe os dois conectores servindo bancos diferentes pelo mesmo túnel.
 
-O Netlify publica os arquivos estáticos (a regra em `_redirects` serve `drogaria.html` na rota `/`), mas não executa o servidor Python nem consegue acessar diretamente o SQLite deste computador. Para conectar o site hospedado à API local:
+Teste `https://api.drogamarys.com.br/api/auth/session`. Uma resposta JSON de sessão encerrada (HTTP 401) indica que a API está acessível. Depois, teste o login e o envio de um relato pelo site.
 
-1. Configure um [Cloudflare Tunnel nomeado](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) com um hostname HTTPS estável apontado para `http://localhost:3000`; consulte também as [instruções do cloudflared para Windows](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/). Mantenha o computador ligado e conectado. Não exponha a porta diretamente no roteador e não use Quick Tunnel para produção, pois o endereço temporário muda.
-2. Edite `assets/js/api-config.js` no código que será publicado no Netlify e informe o hostname do túnel:
+O painel aceita login com usuário, e-mail ou celular. Novas senhas e redefinições precisam ter pelo menos 8 caracteres. A recuperação por e-mail/SMS requer configurar o canal correspondente no `.env`.
 
-   ```js
-   window.API_BASE_URL = 'https://api.seudominio.com';
-   ```
-
-3. No `.env` da máquina que executa o servidor, configure os endereços reais do site e do túnel:
-
-   ```dotenv
-   NODE_ENV=production
-   APP_BASE_URL=https://seudominio.com
-   CORS_ALLOWED_ORIGINS=https://seudominio.com,https://www.seudominio.com
-   TRUST_CLOUDFLARE_IP_HEADER=true
-   ```
-
-   `APP_BASE_URL` deve ser o endereço do site no Netlify/domínio próprio (também usado nos links de recuperação). `CORS_ALLOWED_ORIGINS` deve conter apenas as origens exatas do site, separadas por vírgula e sem caminhos ou barra final. Inclua somente as variantes que realmente usa. Não use `*`.
-4. Publique o site no Netlify, inicie o servidor com `py -3 server.py` e configure o túnel para iniciar junto com o computador.
-
-Para evitar bloqueios de cookies de terceiros nos navegadores, prefira usar um domínio próprio no Netlify e um hostname da API sob o mesmo domínio registrado (por exemplo, site `seudominio.com` e API `api.seudominio.com`). O backend aceita chamadas cross-origin somente das origens autorizadas e usa cookies de sessão `HttpOnly`, `Secure` e `SameSite=None` em produção.
-
-O endereço do túnel é público: mantenha o computador e o sistema operacional atualizados, use senhas fortes, proteja `.env` e o banco, e faça cópias de segurança de `data/auth.sqlite`. Se a máquina, a energia ou a conexão ficarem indisponíveis, o site publicado não conseguirá gravar ou consultar relatos. Dados antigos mantidos somente no `localStorage` ou no IndexedDB dos navegadores não são migrados automaticamente.
+O computador do cliente, o servidor Python e o túnel precisam permanecer ligados e conectados; se ficarem indisponíveis, o site não poderá gravar ou consultar relatos. Faça cópias de segurança de `data/auth.sqlite`. Não exponha a porta 3000 diretamente no roteador.
 
 ## Testes
 
