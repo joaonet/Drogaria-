@@ -1049,6 +1049,8 @@ class DrogariaRequestHandler(BaseHTTPRequestHandler):
             file_path = ROOT / "drogaria.html"
         elif path == "/painel-gestao.html":
             file_path = ROOT / "painel-gestao.html"
+        elif path == "/favicon.ico":
+            file_path = ROOT / "favicon.ico"
         elif path.startswith("/assets/"):
             file_path = (ROOT / path.lstrip("/")).resolve()
             assets_root = (ROOT / "assets").resolve()
