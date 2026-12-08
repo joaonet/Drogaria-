@@ -272,13 +272,20 @@ def parse_cookies(header=""):
 
 
 def request_ip(handler):
+    peer_ip = handler.client_address[0] if handler.client_address else "unknown"
     if os.environ.get("TRUST_CLOUDFLARE_IP_HEADER") == "true":
         cloudflare_ip = handler.headers.get("CF-Connecting-IP", "").strip()
         try:
             return str(ipaddress.ip_address(cloudflare_ip))
         except ValueError:
             pass
-    return handler.client_address[0] if handler.client_address else "unknown"
+    if os.environ.get("TRUST_PROXY_IP_HEADER") == "true" and peer_ip in ("127.0.0.1", "::1"):
+        forwarded_for = handler.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+        try:
+            return str(ipaddress.ip_address(forwarded_for))
+        except ValueError:
+            pass
+    return peer_ip
 
 
 def is_rate_limited(db, ip, action, max_requests, now=None):

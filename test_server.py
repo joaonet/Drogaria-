@@ -23,6 +23,8 @@ class ServerTests(unittest.TestCase):
             "NODE_ENV",
             "APP_BASE_URL",
             "CORS_ALLOWED_ORIGINS",
+            "TRUST_CLOUDFLARE_IP_HEADER",
+            "TRUST_PROXY_IP_HEADER",
         )
         self.previous_env = {key: os.environ.get(key) for key in self.env_keys}
         os.environ.update({
@@ -33,6 +35,8 @@ class ServerTests(unittest.TestCase):
             "NODE_ENV": "development",
             "APP_BASE_URL": "http://localhost:3000",
             "CORS_ALLOWED_ORIGINS": "",
+            "TRUST_CLOUDFLARE_IP_HEADER": "false",
+            "TRUST_PROXY_IP_HEADER": "false",
         })
         self.db = server.create_database(Path(self.temp_dir.name) / "auth.sqlite")
         server.initialize_manager(self.db)
@@ -327,6 +331,42 @@ class ServerTests(unittest.TestCase):
         )
         self.assertEqual(status, 401)
         self.assertEqual(headers["Access-Control-Allow-Origin"], f"http://127.0.0.1:{server.PORT}")
+
+        os.environ["TRUST_PROXY_IP_HEADER"] = "true"
+        for _ in range(5):
+            status, _, _ = self.post_json(
+                "/api/reports",
+                {
+                    "unidade": "Loja 1",
+                    "categoria": "Outros Assuntos",
+                    "identificacao": "anonimo",
+                    "relato": "Teste de limite por IP.",
+                },
+                headers={"X-Forwarded-For": "198.51.100.10, 127.0.0.1"},
+            )
+            self.assertEqual(status, 201)
+        status, _, _ = self.post_json(
+            "/api/reports",
+            {
+                "unidade": "Loja 1",
+                "categoria": "Outros Assuntos",
+                "identificacao": "anonimo",
+                "relato": "Sexto envio do mesmo IP.",
+            },
+            headers={"X-Forwarded-For": "198.51.100.10"},
+        )
+        self.assertEqual(status, 429)
+        status, _, _ = self.post_json(
+            "/api/reports",
+            {
+                "unidade": "Loja 1",
+                "categoria": "Outros Assuntos",
+                "identificacao": "anonimo",
+                "relato": "Outro IP deve passar.",
+            },
+            headers={"X-Forwarded-For": "198.51.100.11"},
+        )
+        self.assertEqual(status, 201)
 
 
 if __name__ == "__main__":
