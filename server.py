@@ -318,6 +318,10 @@ def allowed_origins():
     configured_origin = app_origin()
     if configured_origin not in values:
         values.append(configured_origin)
+    if os.environ.get("NODE_ENV") != "production":
+        for local_origin in (f"http://localhost:{PORT}", f"http://127.0.0.1:{PORT}"):
+            if local_origin not in values:
+                values.append(local_origin)
     return set(values)
 
 

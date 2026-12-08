@@ -306,6 +306,28 @@ class ServerTests(unittest.TestCase):
         )
         self.assertEqual(status, 200)
 
+    def test_static_assets_and_local_development_origins(self):
+        for path, expected_marker in (
+            ("/", b"DrogaM\xc3\xa1rys"),
+            ("/painel-gestao.html", b"Painel de Gest\xc3\xa3o"),
+            ("/assets/img/favicon.svg", b"<svg"),
+            ("/assets/js/api-config.js", b"window.API_BASE_URL"),
+        ):
+            status, _, body = self.request(path)
+            self.assertEqual(status, 200)
+            self.assertIn(expected_marker, body)
+
+        status, _, ico_body = self.request("/favicon.ico")
+        self.assertEqual(status, 200)
+        self.assertTrue(ico_body.startswith(b"\x00\x00\x01\x00"))
+
+        status, headers, _ = self.request(
+            "/api/auth/session",
+            headers={"Origin": f"http://127.0.0.1:{server.PORT}"},
+        )
+        self.assertEqual(status, 401)
+        self.assertEqual(headers["Access-Control-Allow-Origin"], f"http://127.0.0.1:{server.PORT}")
+
 
 if __name__ == "__main__":
     unittest.main()
