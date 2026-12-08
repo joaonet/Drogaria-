@@ -1,4 +1,4 @@
-# Ouvidoria DrogaMarys
+# Ouvidoria DrogaMárys
 
 O site público é publicado pelo Netlify. A API Python e o banco SQLite rodam juntos no computador Windows do cliente; um Cloudflare Tunnel encaminha as chamadas para `http://localhost:3000`. O repositório não deve conter o arquivo `.env` nem o banco.
 

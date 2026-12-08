@@ -6,7 +6,7 @@ const submittedReports = [
         categoria: 'Operação da Loja',
         status: 'Em Análise',
         date: '02/10/2026',
-        feedback: 'O relato foi recebido pela Ouvidoria da Rede DrogaMarys e está sob análise do comitê de compliance.'
+        feedback: 'O relato foi recebido pela Ouvidoria da Rede DrogaMárys e está sob análise do comitê de compliance.'
     },
     {
         protocol: '#DM-2026-78105',
@@ -135,7 +135,7 @@ function addReportToDashTable(report) {
     const row = document.createElement('tr');
     row.innerHTML = `
         <td class="p-3 font-mono font-bold text-brand-yellow">${report.protocol}</td>
-        <td class="p-3 text-slate-300">${report.unidade.replace('DrogaMarys - ', '')}</td>
+        <td class="p-3 text-slate-300">${report.unidade.replace(/^DrogaM[aá]rys - /, '')}</td>
         <td class="p-3 text-slate-300">${report.categoria}</td>
         <td class="p-3 text-slate-400">Recente</td>
         <td class="p-3"><span class="bg-blue-500/20 text-blue-400 border border-blue-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold">Novo</span></td>
