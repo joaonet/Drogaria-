@@ -135,6 +135,68 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertFalse(json.loads(body)["mustChangePassword"])
 
+        status, _, body = self.request("/api/admin/managers", cookie=admin_cookie)
+        self.assertEqual(status, 200)
+        managers = json.loads(body)["managers"]
+        novo_gestor = next(item for item in managers if item["username"] == "novo-gestor")
+        admin_row = next(item for item in managers if item["username"] == "admin-teste")
+        self.assertFalse(novo_gestor["mustChangePassword"])
+
+        status, _, _ = self.request(
+            f"/api/admin/managers/{novo_gestor['id']}/temporary-password",
+            method="PUT",
+            body={"temporaryPassword": "TempNova@123"},
+            cookie=manager_cookie,
+        )
+        self.assertEqual(status, 403)
+
+        status, _, _ = self.request(
+            f"/api/admin/managers/{admin_row['id']}/temporary-password",
+            method="PUT",
+            body={"temporaryPassword": "TempNova@123"},
+            cookie=admin_cookie,
+        )
+        self.assertEqual(status, 400)
+
+        status, _, _ = self.request(
+            f"/api/admin/managers/{novo_gestor['id']}/temporary-password",
+            method="PUT",
+            body={"temporaryPassword": "curta"},
+            cookie=admin_cookie,
+        )
+        self.assertEqual(status, 400)
+
+        status, _, _ = self.request(
+            f"/api/admin/managers/{novo_gestor['id']}/temporary-password",
+            method="PUT",
+            body={"temporaryPassword": "TempNova@123"},
+            cookie=admin_cookie,
+        )
+        self.assertEqual(status, 200)
+
+        self.assertEqual(self.request("/api/auth/session", cookie=manager_cookie)[0], 401)
+        self.assertEqual(
+            self.post_json("/api/auth/login", {"identity": "novo-gestor", "password": "gestor12"})[0],
+            401,
+        )
+
+        status, headers, body = self.post_json(
+            "/api/auth/login",
+            {"identity": "novo-gestor", "password": "TempNova@123"},
+        )
+        self.assertEqual(status, 200)
+        self.assertTrue(json.loads(body)["mustChangePassword"])
+        new_manager_cookie = headers.get("Set-Cookie").split(";", 1)[0]
+        status, _, _ = self.post_json(
+            "/api/auth/change-password",
+            {"currentPassword": "TempNova@123", "password": "gestorFinal@123"},
+            new_manager_cookie,
+        )
+        self.assertEqual(status, 200)
+        status, _, body = self.request("/api/auth/session", cookie=new_manager_cookie)
+        self.assertEqual(status, 200)
+        self.assertFalse(json.loads(body)["mustChangePassword"])
+
     def test_manager_can_rename_account_and_change_password_with_current_password(self):
         self.assertEqual(
             self.post_json(

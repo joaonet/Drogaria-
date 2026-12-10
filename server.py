@@ -622,10 +622,18 @@ class DrogariaRequestHandler(BaseHTTPRequestHandler):
             if manager["role"] != "admin":
                 return self.send_json(403, {"error": "Apenas administradores podem gerenciar contas."})
             managers = [
-                dict(row)
+                {
+                    "id": row["id"],
+                    "username": row["username"],
+                    "email": row["email"],
+                    "phone": row["phone"],
+                    "role": row["role"],
+                    "mustChangePassword": bool(row["must_change_password"]),
+                    "createdAt": row["createdAt"],
+                }
                 for row in db.execute(
                     """
-                    SELECT id, username, email, phone, role, created_at AS createdAt
+                    SELECT id, username, email, phone, role, must_change_password, created_at AS createdAt
                     FROM managers ORDER BY CASE role WHEN 'admin' THEN 0 ELSE 1 END, username COLLATE NOCASE
                     """
                 )
@@ -687,6 +695,9 @@ class DrogariaRequestHandler(BaseHTTPRequestHandler):
             )
 
         report_update_match = re.fullmatch(r"/api/admin/reports/([^/]+)", path) if self.command == "PUT" else None
+        manager_password_reset_match = (
+            re.fullmatch(r"/api/admin/managers/(\d+)/temporary-password", path) if self.command == "PUT" else None
+        )
         is_report_submission = route == "POST /api/reports"
         if is_report_submission and is_rate_limited(db, ip, "report-submit", 5):
             return self.send_json(429, {"error": "Muitos relatos enviados. Aguarde 15 minutos e tente novamente."})
@@ -695,6 +706,7 @@ class DrogariaRequestHandler(BaseHTTPRequestHandler):
             or path == "/api/admin/managers"
             or is_report_submission
             or report_update_match
+            or manager_password_reset_match
         ):
             return self.send_json(404, {"error": "Rota não encontrada."})
 
@@ -703,6 +715,8 @@ class DrogariaRequestHandler(BaseHTTPRequestHandler):
             return self.submit_report(db, body)
         if report_update_match:
             return self.update_report(db, body, report_update_match)
+        if manager_password_reset_match:
+            return self.reset_manager_temporary_password(db, body, ip, int(manager_password_reset_match.group(1)))
         if route == "POST /api/auth/login":
             return self.login(db, body, ip)
         if route == "POST /api/admin/managers":
@@ -897,6 +911,45 @@ class DrogariaRequestHandler(BaseHTTPRequestHandler):
         return self.send_json(
             201,
             {"message": "Conta criada. Entregue a senha temporária ao gestor; ele deverá criar uma nova senha no primeiro acesso."},
+        )
+
+    def reset_manager_temporary_password(self, db, body, ip, manager_id):
+        admin = manager_for_session(db, self)
+        if not admin:
+            return self.send_json(401, {"error": "Sessão encerrada. Entre novamente."})
+        if admin["must_change_password"]:
+            return self.send_json(403, {"error": "Altere sua senha temporária antes de continuar."})
+        if admin["role"] != "admin":
+            return self.send_json(403, {"error": "Apenas administradores podem redefinir senhas."})
+        if is_rate_limited(db, ip, "reset-manager-password", 20):
+            return self.send_json(429, {"error": "Muitas tentativas. Aguarde 15 minutos."})
+        if manager_id == admin["id"]:
+            return self.send_json(400, {"error": "Use a seção Minha conta para alterar sua própria senha."})
+
+        temporary_password = str(body.get("temporaryPassword") or "")
+        if not is_valid_temporary_password(temporary_password):
+            return self.send_json(400, {"error": f"A senha temporária precisa ter pelo menos {TEMPORARY_PASSWORD_MIN_LENGTH} caracteres."})
+
+        target = db.execute("SELECT id, username FROM managers WHERE id = ?", (manager_id,)).fetchone()
+        if not target:
+            return self.send_json(404, {"error": "Gestor não encontrado."})
+
+        new_hash = hash_password(temporary_password)
+        db.execute("BEGIN")
+        try:
+            db.execute(
+                "UPDATE managers SET password_hash = ?, must_change_password = 1 WHERE id = ?",
+                (new_hash, manager_id),
+            )
+            db.execute("DELETE FROM password_resets WHERE manager_id = ?", (manager_id,))
+            db.execute("DELETE FROM sessions WHERE manager_id = ?", (manager_id,))
+            db.execute("COMMIT")
+        except Exception:
+            db.execute("ROLLBACK")
+            raise
+        return self.send_json(
+            200,
+            {"message": f"Senha temporária definida para {target['username']}. Ele deverá criar uma nova senha no próximo login."},
         )
 
     def update_own_account(self, db, body, ip):
