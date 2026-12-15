@@ -372,6 +372,38 @@ class ServerTests(unittest.TestCase):
         )
         self.assertEqual(status, 200)
 
+    def test_bearer_session_works_without_cookies_and_invalidates_on_logout(self):
+        status, _, body = self.post_json(
+            "/api/auth/login",
+            {"identity": "admin-teste", "password": "senha-admin-teste-123"},
+        )
+        self.assertEqual(status, 200)
+        token = json.loads(body)["sessionToken"]
+        self.assertTrue(token)
+
+        auth_headers = {"Authorization": f"Bearer {token}"}
+        self.assertEqual(self.request("/api/auth/session", headers=auth_headers)[0], 200)
+        self.assertEqual(self.request("/api/admin/reports", headers=auth_headers)[0], 200)
+        self.assertEqual(self.request("/api/admin/managers", headers=auth_headers)[0], 200)
+
+        os.environ["NODE_ENV"] = "production"
+        os.environ["APP_BASE_URL"] = "https://ouvidoriadrogamarys.pages.dev"
+        status, headers, _ = self.request(
+            "/api/admin/reports",
+            method="OPTIONS",
+            headers={
+                "Origin": "https://ouvidoriadrogamarys.pages.dev",
+                "Access-Control-Request-Method": "GET",
+                "Access-Control-Request-Headers": "authorization",
+            },
+        )
+        self.assertEqual(status, 204)
+        self.assertIn("Authorization", headers["Access-Control-Allow-Headers"])
+
+        status, _, _ = self.post_json("/api/auth/logout", {}, headers=auth_headers)
+        self.assertEqual(status, 200)
+        self.assertEqual(self.request("/api/admin/reports", headers=auth_headers)[0], 401)
+
     def test_static_assets_and_local_development_origins(self):
         for path, expected_marker in (
             ("/", b"DrogaM\xc3\xa1rys"),

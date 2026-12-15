@@ -48,6 +48,7 @@
     function showLogin() {
         pendingPasswordChange = null;
         window.managementAuthenticated = false;
+        if (typeof window.clearSessionToken === 'function') window.clearSessionToken();
         managementApp.classList.add('hidden');
         authView.classList.remove('hidden');
         document.getElementById('authTitle').textContent = 'Acesso à Gestão';
@@ -129,6 +130,7 @@
             });
             const result = await readApiResponse(response);
             if (!response.ok) throw new Error(result.error || 'Não foi possível entrar.');
+            if (typeof window.setSessionToken === 'function') window.setSessionToken(result.sessionToken || '');
             loginForm.reset();
             if (result.mustChangePassword) requirePasswordChange(result.username, result.role);
             else unlockManagement(result.username, result.role);

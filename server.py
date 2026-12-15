@@ -407,8 +407,17 @@ def reset_transport(channel):
     return type("SmsTransport", (), {"send": staticmethod(send_sms)})()
 
 
+def session_token_from_request(handler):
+    auth_header = handler.headers.get("Authorization", "").strip()
+    if auth_header.lower().startswith("bearer "):
+        token = auth_header[7:].strip()
+        if token:
+            return token
+    return parse_cookies(handler.headers.get("Cookie", "")).get(SESSION_COOKIE)
+
+
 def manager_for_session(db, handler):
-    cookie = parse_cookies(handler.headers.get("Cookie", "")).get(SESSION_COOKIE)
+    cookie = session_token_from_request(handler)
     if not cookie:
         return None
     token_hash = digest_token(cookie)
@@ -595,7 +604,7 @@ class DrogariaRequestHandler(BaseHTTPRequestHandler):
             for key, value in self.cors_headers.items():
                 self.send_header(key, value)
             self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS")
-            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
             self.send_header("Access-Control-Max-Age", "600")
             self.send_header("Content-Length", "0")
             self.end_headers()
@@ -726,9 +735,9 @@ class DrogariaRequestHandler(BaseHTTPRequestHandler):
         if route == "POST /api/auth/change-password":
             return self.change_password(db, body, ip)
         if route == "POST /api/auth/logout":
-            cookie = parse_cookies(self.headers.get("Cookie", "")).get(SESSION_COOKIE)
-            if cookie:
-                db.execute("DELETE FROM sessions WHERE token_hash = ?", (digest_token(cookie),))
+            token = session_token_from_request(self)
+            if token:
+                db.execute("DELETE FROM sessions WHERE token_hash = ?", (digest_token(token),))
             return self.send_json(200, {"message": "Sessão encerrada."}, {"Set-Cookie": cookie_header(0)})
         if route == "POST /api/auth/recovery":
             return self.recovery(db, body, ip)
@@ -860,6 +869,7 @@ class DrogariaRequestHandler(BaseHTTPRequestHandler):
                 "username": manager["username"],
                 "role": manager["role"],
                 "mustChangePassword": bool(manager["must_change_password"]),
+                "sessionToken": token,
             },
             {
                 "Set-Cookie": f"{SESSION_COOKIE}={token}; Path=/; HttpOnly; SameSite={same_site}; Max-Age={SESSION_TTL_MS // 1000}{secure}"
@@ -982,8 +992,8 @@ class DrogariaRequestHandler(BaseHTTPRequestHandler):
         if duplicate:
             return self.send_json(409, {"error": "Esse nome de usuário já está cadastrado."})
 
-        cookie = parse_cookies(self.headers.get("Cookie", "")).get(SESSION_COOKIE)
-        token_hash = digest_token(cookie)
+        token = session_token_from_request(self)
+        token_hash = digest_token(token) if token else ""
         password_hash = hash_password(new_password) if new_password else manager["password_hash"]
         db.execute("BEGIN")
         try:
@@ -1021,8 +1031,8 @@ class DrogariaRequestHandler(BaseHTTPRequestHandler):
         if not is_valid_password(password):
             return self.send_json(400, {"error": f"A nova senha precisa ter pelo menos {PASSWORD_MIN_LENGTH} caracteres."})
         new_hash = hash_password(password)
-        cookie = parse_cookies(self.headers.get("Cookie", "")).get(SESSION_COOKIE)
-        token_hash = digest_token(cookie)
+        token = session_token_from_request(self)
+        token_hash = digest_token(token) if token else ""
         db.execute("BEGIN")
         try:
             updated = db.execute(
